@@ -26,8 +26,9 @@ const eng=require('@tesseract.js-data/eng');
   parentPort.postMessage({text,method,confidence});
  }catch(e){
   const known=['Weekly bulletin page count changed; manual review required','Unexpected bulletin page dimensions','Bulletin OCR quality too low; manual review required','Unexpected bulletin text length'];
-  const message=String(e.message),dependency=/Cannot find|native binding|ERR_MODULE_NOT_FOUND/.test(message)?' (bundled dependency unavailable)':'';
-  parentPort.postMessage({error:known.includes(message)?message:`PDF reader failed to ${stage}${dependency}; manual review required`});
+  // Inputs are only public bulletin bytes; truncate errors and never include document text.
+  const message=String(e.message).replace(/[\r\n\t]/g,' ').slice(0,140);
+  parentPort.postMessage({error:known.includes(message)?message:`PDF reader failed to ${stage}: ${message}`.slice(0,200)});
  }
  finally{if(ocr)await ocr.terminate();}
 })();
