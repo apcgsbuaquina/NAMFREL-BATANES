@@ -8,6 +8,7 @@ import {classify} from '../src/lib/classify';
 import {fingerprint} from '../src/lib/collection';
 import type {Item} from '../src/lib/types';
 import {dashboardQueries} from '../src/lib/dashboard-data';
+import {encodeCheckDetail} from '../src/lib/check-log';
 
 test('PostgreSQL engine integration: persistence, RLS, lease fencing, versions, corrections and end enforcement (isolated fixtures)',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'batanes-db-test-'));let p=new PGlite(dir);
@@ -39,6 +40,13 @@ test('PostgreSQL engine integration: persistence, RLS, lease fencing, versions, 
  // Similar wording and same location do not auto-merge distinct URLs.
  await ingest(token,{...item,url:'https://example.org/separate-incident'});
  assert.equal(await scalar('select count(*)::int from incidents'),2);
+ const priorAlerts=await scalar('select count(*)::int from notifications');
+ assert.equal(await ingest(token,{...item,url:'https://example.org/no-finding',title:'SIMULATED unrelated report',text:'SIMULATED: unrelated news without an applicable geographic category.'},null),'saved; no relevant finding');
+ assert.equal(await scalar('select count(*)::int from incidents'),2);assert.equal(await scalar('select count(*)::int from notifications'),priorAlerts);
+ const logDetail=encodeCheckDetail({v:1,scope:'report',outcome:'no_finding',url:'https://example.org/no-finding',title:'SIMULATED unflagged report',publisher:'TEST FIXTURE',access:'full content',reason:'SIMULATED automated screening result, not a verified all-clear.'});
+ await p.query('insert into source_checks(run_id,source_id,status,detail) values($1,$2,$3,$4)',[token,'fixture','report no finding',logDetail]);
+ assert.equal(await scalar("select count(*)::int from source_checks where status='report no finding'"),1);
+ assert.equal(await scalar("select detail::jsonb->>'outcome' from source_checks where status='report no finding'"),'no_finding');
  assert.equal(await scalar('select finish_monitor($1,1,1,null)',[token]),true);
  assert.ok(await scalar('select scheduled_verified_at from monitor_config'));
  assert.equal((await scalar('select begin_monitor(false)')).skip,'not due');

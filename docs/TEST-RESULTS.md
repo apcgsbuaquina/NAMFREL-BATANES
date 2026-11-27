@@ -24,7 +24,7 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **17 passed, 0 failed**, including no-sign-in and dashboard error regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **23 passed, 0 failed**, including no-sign-in, dashboard error and check-log regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
 
 | Behavior | Evidence / scope |
 |---|---|
@@ -61,6 +61,12 @@ The screenshot's generic failure was reproduced against the configured Supabase 
 The corrected handler sorts operational status by `kind`. A real call of that handler against the configured project returned HTTP 200, the initialized monitoring settings and four operational cards. Monitoring was confirmed disabled. Source configuration was then seeded; no incidents were fabricated and monitoring was not enabled.
 
 A PostgreSQL integration check now executes every dashboard table/sort combination against the actual migration schema. Additional tests cover missing settings, sanitized schema-error responses, and the error panel leaving the connecting state with a retry action. API errors now retain safe error codes and static operation names for diagnosis without logging credentials or rows. A read-only `npm.cmd run diagnose` command checks the same queries and supports both `.env` and `.env.local`.
+
+## Check-log verification
+
+The Check log adds no schema migration. Its queries were run read-only against the configured Supabase project: all-history, report/no-finding, pending-full-article, and source-filtered queries returned HTTP 200. There were no recorded checks or queued articles at that point; no simulated entries were inserted into the live project.
+
+New automated tests verify that limited/failed retrieval never becomes a neutral result, legacy logs retain unknown outcomes, structured metadata round-trips, unflagged evidence renders, suspected links are defanged, filter/pagination inputs are bounded, and pagination reaches later stored records. An isolated monitoring invocation with simulated collector/database transport verifies that an unflagged full-text report produces a persisted check-log entry with no incident classification. The PostgreSQL integration test confirms that an unflagged report does not add an incident/alert and that the structured log record persists in the existing table.
 
 ## Remaining acceptance tests
 

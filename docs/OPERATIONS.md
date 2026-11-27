@@ -20,6 +20,22 @@ The dashboard and all its controls are intentionally available without an accoun
 - Automated rule classifications are provisional unverified leads or advisories. A credible allegation remains an allegation. High urgency never raises confidence. Only manual review can set confirmed confidence, specific locations, incident times, resolved/debunked status or verified legal context.
 - Incident time remains unknown unless supported. Publication and discovery times are separate. A republished older incident requires correcting its incident time and linking evidence to its existing incident; it must not be described as a newly occurring event based on discovery alone.
 
+## Check log and unflagged reports
+
+Open **Check log** in the navigation to see persisted source requests and report assessments. Filter by source, result or review type; search titles/URLs, and page through the full history in batches of 50. A history timestamp anchors pagination so newly arriving checks do not move earlier pages. Pending articles are a current view of discovered queue entries that have not had a full-content retrieval attempt.
+
+- **Flagged for review:** an automatic category matched, or an existing finding changed and needs review. This is not confirmation. A flagged snippet can also show that the full article was inaccessible.
+- **No finding detected:** the full extracted text was screened without a matching Batanes monitoring category. It is not proof that no incident occurred.
+- **Limited content:** only a headline/snippet was available, so no neutral/full-report assessment is asserted.
+- **Collection failed:** retrieval failed and available evidence did not produce a flag. This is a coverage gap, not a neutral report.
+- **Source collected / Unchanged:** a source endpoint or conditional request succeeded. Reading a feed/listing does not mean every linked article was read. Individual report reviews appear separately.
+- **Awaiting full report:** a discovered link is queued and has not had a full article attempt. It is not marked checked or neutral.
+- **Outcome not recorded:** older article-check history did not retain a screening outcome or URL; it is shown without inventing a retrospective assessment.
+
+Check time is shown in Philippine time, separately from publication time in row details. Details include content access, the reason for the label, meaningful-change state and retrieval limitations. Suspicious/unsupported search links are defanged. No new incidents or alerts are created merely to list an unflagged report.
+
+The existing `source_checks` table stores bounded, validated version-1 JSON metadata in its text `detail` field and explicit report-result statuses in `status`. This requires no database migration and preserves older plaintext rows. Source-success rows keep `status='success'`, so scheduled-check verification remains compatible. The previous raw log preview in Sources now links to the complete log.
+
 ## Review workflow
 
 1. Inspect evidence links and access limitation. Headline/snippet-only findings require reading the publisher through authorized normal access. Do not bypass access restrictions. Suspected phishing categories display defanged URLs; do not open those links, test accounts or obtain leaked data.
