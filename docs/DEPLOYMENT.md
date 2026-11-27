@@ -1,29 +1,21 @@
 # Configure, deploy and activate
 
-Nothing is active yet. Use a **new isolated Supabase project** and **new Vercel project**. No subscriptions were purchased. Supabase and Vercel account/project authorization is still needed; the existing Vercel CLI reports no credentials.
+Production scheduling has not been verified in this session. Use a **new isolated Supabase project** and **new Vercel project**. No subscriptions were purchased. Supabase and Vercel account/project authorization is still needed; the existing Vercel CLI reports no credentials.
 
-## 1. Supabase database and private accounts
+## 1. Supabase database (no account sign-in)
 
 1. In your own Supabase account create/select the isolated project. Apply `supabase/migrations/001_monitor.sql`, then `002_manual_audit.sql`, once each through its SQL editor, or use Supabase CLI migrations with a linked new project. These are initial schema migrations, not scripts to repeatedly run on an existing database.
-2. Under Auth settings disable public sign-up. In Auth Users invite the authorized intake team. Have each user establish their password through Supabase's authorized flow. The app uses email/password sign-in and refreshable Supabase sessions.
-3. For each invited user's actual UUID, run (substitute the real UUID):
-
-```sql
-insert into public.team_members(user_id) values ('ACTUAL-AUTH-USER-UUID') on conflict do nothing;
-```
-
-Only allowlisted users can read incident data. The API verifies both Supabase `getUser()` and team membership on every request. RLS also protects direct Supabase Data API reads. Browser users have no direct write grants; validated team endpoints perform writes server-side. Never insert an anonymous/public team member or expose the service-role key.
-
-4. Copy `.env.example` to `.env.local`, fill the project URL, public anon/publishable key (use a key supported by Supabase JS Auth), and server service-role key. Run `npm.cmd run seed` to install the registry. Re-seeding replaces local registry config/enabled flags but preserves collection timestamps and item data. Monitoring defaults to paused.
-5. Configure the Supabase Auth site URL to the production origin after deployment. Invitations/recovery redirect URLs must be explicitly allowed. Invite/recover users through Supabase Auth administration; no public signup UI exists.
+2. The dashboard opens without sign-in. Supabase Auth invitations, passwords, site/recovery URLs and team membership are no longer required. Anyone who can reach the deployment URL can view reports and use its controls. Edits are recorded as `anonymous-dashboard`; the app does not claim to identify the individual editor.
+3. Keep both existing database migrations. Their RLS policies still deny direct anonymous database reads/writes. The server routes intentionally expose dashboard access using a server-only database credential. No anon table grants or public privileged RPC permissions are added. Existing Auth/team tables may remain unused; do not drop them or weaken RLS.
+4. Copy `.env.example` to `.env.local`, fill the project URL and server secret key, then run `npm.cmd run seed`. Re-seeding replaces registry config/enabled flags but preserves collection state. Monitoring defaults to paused. Existing projects with both migrations already applied need no new migration for this access change.
 
 ## 2. Environment variables
 
 | Name | Where | Required / purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel build/runtime and local | Required project HTTPS URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel build/runtime and local | Required public key; RLS remains mandatory |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only | Required database writes and allowlist lookup |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel build/runtime and local | Optional legacy variable; unused by the dashboard |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only | Required server-side database reads and writes |
 | `MONITOR_SECRET` | Server only and Supabase Vault | Required dedicated random secret, minimum 32 characters |
 | `APP_ORIGIN` | Server only and local | Exact origin, e.g. `https://your-project.vercel.app`; no trailing slash; mutation CSRF/origin checks |
 | `BRAVE_SEARCH_API_KEY` | Server only, optional | Brave Web Search integration; also enable its source row |
@@ -37,10 +29,10 @@ There is no AI key: AI is deliberately disabled. No incident information is sent
 ## 3. Vercel
 
 1. Authenticate with `vercel login`, then run `vercel` from this project, choosing **a new project**. Alternatively push to a new private repository and import it in Vercel. Framework is Next.js; build is `npm run build`; default output; Node 24 or supported Node 22.13+.
-2. Add required environment variables for Production. Only the two `NEXT_PUBLIC_` variables belong in client bundles. Set `APP_ORIGIN` to the exact assigned production origin and redeploy with `vercel --prod`. Changing public variables requires rebuilding.
-3. Verify that the production home page loads and the invited team can sign in. Verify a nonmember cannot read the register. The app protects data using Supabase Auth even if the login page is publicly reachable.
+2. Add required environment variables for Production. The server secret must never have a `NEXT_PUBLIC_` prefix. The old anon/publishable key variable can remain but is no longer needed. Set `APP_ORIGIN` to the exact assigned production origin and redeploy with `vercel --prod`. Changing public variables requires rebuilding.
+3. Verify that the production home page and register load without any sign-in. Verify manual intake/review, source controls, CSV and handover work. A dashboard bearer token is not needed. The scheduled endpoint must still return JSON 401 when its dedicated secret is missing.
 4. `/api/monitor` uses Node runtime and `maxDuration=120`; its internal work budget is 80 seconds, with a 110-second database lease. Confirm your Vercel plan permits this duration and outbound requests. Normal requests are much shorter. See [Vercel duration configuration](https://vercel.com/docs/functions/configuring-functions/duration).
-5. Vercel deployment protection must allow the Cron request to reach `/api/monitor`. Prefer a production deployment with application-level authentication; if organizational protection is mandatory, configure its documented machine-access mechanism in the Cron headers instead of disabling protection across unrelated projects. Do not place bypass secrets in URLs. A Vercel 401 HTML response is distinct from this application's JSON 401.
+5. Vercel deployment protection must allow the Cron request to reach `/api/monitor`. App sign-in has been removed. Vercel platform protection is a separate setting; if organizational protection is mandatory, configure its documented machine-access mechanism in the Cron headers instead of disabling protection across unrelated projects. Do not place bypass secrets in URLs. A Vercel 401 HTML response is distinct from this application's JSON 401.
 
 No alternative hosting service was substituted for Vercel. No deployment URL exists until these steps are completed.
 
@@ -48,7 +40,7 @@ No alternative hosting service was substituted for Vercel. No deployment URL exi
 
 Run `npm.cmd run probe` on a network allowed to reach the sources. Inspect `artifacts/source-probe.json`. Local success does not prove Vercel egress works; inspect source checks after the first deployed run. The initial registry contains verified PNA listing paths, three PAGASA HTML bodies and Philstar RSS. COMELEC, PCG and NAMFREL candidates are disabled because they lack verified adapters. Batanes local authorities/disaster offices/operators remain manual coverage gaps.
 
-Edit sources in the authenticated Sources tab, or change `sources/registry.json` and seed it. An edit requires an explicit selector for page content or listing links, and an exact hostname allowlist for source and article URLs. Do not enable arbitrary suspected phishing sites or use a broad page-body selector that incorporates changing navigation/ads. `official` is metadata, not automatic confidence. The optional Brave source requires both a key and enabling its row; it saves snippets and never auto-fetches arbitrary search destinations.
+Edit sources in the Sources tab, or change `sources/registry.json` and seed it. An edit requires an explicit selector for page content or listing links, and an exact hostname allowlist for source and article URLs. Do not enable arbitrary suspected phishing sites or use a broad page-body selector that incorporates changing navigation/ads. `official` is metadata, not automatic confidence. The optional Brave source requires both a key and enabling its row; it saves snippets and never auto-fetches arbitrary search destinations.
 
 RSS/Atom adapter reads at most 80 entries; listing adapter reads at most 80 links. Up to 12 enabled sources per run, two source workers, one request per host per second within an invocation, four article retrievals, six-second article HTTP timeout, four-second robots timeout, and at most one retry with backoff. Robots blocks/unavailability and unsupported long crawl delays fail closed as coverage gaps. Redirect hosts must be allowlisted; private/reserved addresses are rejected and DNS is pinned.
 
@@ -88,7 +80,7 @@ from public.source_checks order by checked_at desc limit 20;
 
 `cron.job_run_details = succeeded` can mean only that HTTP was queued. Verify a 2xx HTTP response **and** a finished `trigger_kind='scheduled'` run with at least one successful collection. The dashboard must show that run, source outcomes and the resulting source register/findings. Nonrelevant reports do not create incidents. A successful 304 is a valid collection confirmation. No active banner appears before `scheduled_verified_at` is populated by a completed scheduled collection.
 
-With `.env.local` set to the same production project, run `npm.cmd run verify:deployment`. It tests unauthorized production requests and checks persistent scheduled results. It does not fabricate or trigger a scheduled run. Then confirm the same run is visible after team login. This verification is **not yet performed** because deployment credentials are missing.
+With `.env.local` set to the same production project, run `npm.cmd run verify:deployment`. It tests rejection of unauthorized scheduler requests, dashboard access without login, and persistent scheduled results. It does not fabricate or trigger a scheduled run. Then confirm the same run is visible in the dashboard without login. This verification is **not yet performed** because deployment credentials are missing.
 
 The job keeps calling through one day after the end to create/recover the final snapshot; collection is blocked at the end inside the endpoint. Calls after that day are suppressed by SQL. For a changed monitoring window the SQL reads current config each tick. To stop all scheduled calls immediately, apply `supabase/shutdown.sql`.
 

@@ -24,7 +24,7 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **11 passed, 0 failed**. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **14 passed, 0 failed**, including the no-sign-in update. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
 
 | Behavior | Evidence / scope |
 |---|---|
@@ -37,7 +37,9 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 | Manual intake | Repeat URL-less fixture report deduplicated; synthetic source reference persists; no URL request performed |
 | Relevance removed by correction | Changed existing source still flags review and creates history/alert even if new content no longer matches relevance rules |
 | Auth and RLS | Real PostgreSQL role evaluation with a simulated Supabase `auth.uid` context: anon cannot read; nonmember authenticated sees no incidents; allowlisted user can read; direct writes and privileged RPCs denied to authenticated users |
-| Endpoint authentication | Actual route handler rejects incorrect/missing scheduler secrets; dashboard auth rejects missing bearer and wrong mutation origin before database access |
+| Scheduled endpoint and dashboard access | Monitor rejects incorrect/missing scheduler secrets. Dashboard helper requires no account. Wrong/missing mutation Origin is rejected before database access |
+| Dashboard without sign-in | Server-rendered dashboard has no login/password inputs. Simulated Supabase transport proves public dashboard GET succeeds without a bearer token and does not return the server key |
+| Anonymous review | Simulated review RPC succeeds without login, records `anonymous-dashboard`, and rejects a cross-site mutation |
 | End enforcement | Scheduled/manual start rejected after end even when paused; final snapshot generated once and contains register |
 | SSRF protections | Protocol/credential/port/host restrictions and private/reserved IPv4/IPv6 checks tested |
 | Classification limits | Unknown location/time/legal context, evidence requirements and separate urgency/confidence tested |
@@ -48,13 +50,13 @@ Database test limitations: PGlite runs PostgreSQL in WebAssembly; Supabase Auth 
 
 ## Local production HTTP smoke test
 
-The built application ran at localhost:3000. `/` returned 200 with the configuration-required screen and “Monitoring is not active.” `/api/monitor` POST returned 401 without secret; dashboard, CSV and handover APIs returned 401 without login; mutation API returned 403 without a matching Origin. No keys were configured for these tests and no production data was written.
+Before the no-sign-in update, the built application ran at localhost:3000. `/` returned 200 with the configuration-required screen and “Monitoring is not active.” `/api/monitor` POST returned 401 without secret; dashboard, CSV and handover APIs returned 401 without login; mutation API returned 403 without a matching Origin. No keys were configured for those original smoke tests and no production data was written. The dashboard/CSV/handover login requirement in that original version has now been removed; the new server-rendering and simulated route tests above cover the current access behavior.
 
 Visual browser QA could not be performed: the computer-use browser host returned unavailable. Responsive CSS and modal keyboard/focus behavior are implemented, but desktop/mobile visual checks and authenticated form interaction remain deployment acceptance checks.
 
 ## Remaining acceptance tests
 
-1. Apply migrations/registry to the authorized isolated Supabase project, configure Vercel, invite/allowlist the team; verify real sign-in, nonmember denial, intake, review, export and status cards in a browser.
-2. Enable the Vault-backed Cron job and monitoring window; observe a 2xx HTTP response, completed scheduled run, successful source checks and corresponding source data in the authenticated dashboard. Run `npm.cmd run verify:deployment` and compare its run ID with the dashboard. **Not yet tested.**
+1. Apply migrations/registry to the isolated Supabase project, configure Vercel, and verify the dashboard opens without sign-in; test intake, review, export, status cards and correct mutation Origin handling in a browser.
+2. Enable the Vault-backed Cron job and monitoring window; observe a 2xx HTTP response, completed scheduled run, successful source checks and corresponding source data in the dashboard. Run `npm.cmd run verify:deployment` and compare its run ID with the dashboard. **Not yet tested.**
 3. If an internal notification channel is configured, send a clearly labeled test in a separate test project, confirm recipient content and idempotency, then inspect delivery history. **No channel configured; not tested.**
 4. Reprobe from Vercel; local adapter success does not establish production source access or complete news coverage.

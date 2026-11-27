@@ -6,7 +6,11 @@ Supabase Cron HTTP POST → Vercel secret authentication → SQL enabled/window/
 
 Every successful source has its own timestamp; one failure does not erase other successful collections. An interrupted invocation's lease expires after 110 seconds. A later invocation marks it abandoned and takes a new lease. Source/incident ingestion checks the lease token, expiry, enabled flag and end boundary under a row lock, so an expired collector cannot write over the new owner. Source-check logs are diagnostic and may finish after a pause; pause prevents subsequent incident ingestion. Existing queued notifications may still complete an in-flight delivery. For immediate full shutdown, disable the job and remove the webhook configuration as well as pausing.
 
-Due time is based on last start, preventing duplicate scheduler ticks from doing repeated work. The scheduler's HTTP body contains no keys; the dedicated secret is an Authorization header. Manual Check now uses team authentication and the same lock/window gate; it bypasses only the due interval. No dashboard timer performs collection. Session refresh and data display do not keep the monitor alive.
+Due time is based on last start, preventing duplicate scheduler ticks from doing repeated work. The scheduler's HTTP body contains no keys; the dedicated secret is an Authorization header. Manual Check now is available without sign-in and uses the same lock/window gate; it bypasses only the due interval. No dashboard timer performs collection. Data display does not keep the monitor alive.
+
+## Dashboard access
+
+The dashboard and all its controls are intentionally available without an account. Anyone who can reach the URL can read and edit reports, update sources, change monitoring controls or submit a check. Origin checks reject cross-site browser submissions; they do not authenticate users or stop a direct client from supplying an Origin header. Audit entries use `anonymous-dashboard`, with no claim of individual identity. Server credentials and the scheduler secret remain private, and direct anonymous database access remains denied by RLS.
 
 ## Reading the dashboard
 
@@ -37,8 +41,8 @@ Copy handover includes urgency totals, separate operational states, evidence, so
 
 | Symptom | Check / remedy |
 |---|---|
-| Configuration screen | Required public variables absent at build time; set and rebuild |
-| Sign-in works, API says not in team | Add the invited Auth UUID to `team_members` in this isolated project |
+| Configuration screen | Supabase project URL or server secret key absent at build time; set and rebuild |
+| Sign-in screen still appears | Verify the latest no-sign-in commit is deployed. If it is a Vercel-branded login, that is separate platform deployment protection |
 | Writes return origin error | `APP_ORIGIN` must exactly match current production origin; preview deployments need their own correct environment |
 | 401 scheduler response | Vault secret must exactly equal Vercel secret, at least 32 characters; inspect whether response is application JSON or platform protection HTML |
 | Cron says succeeded, no run | Inspect `net._http_response`, not just SQL scheduling result; check endpoint URL, DNS, protection and Vercel logs |
@@ -57,4 +61,4 @@ No article/feed content is executable instructions. HTML is parsed as text; no r
 
 Pause in Controls, then apply `supabase/shutdown.sql` to unschedule `batanes-monitor`. Confirm `cron.job` no longer contains it. Revoke/rotate the dedicated secret in Vercel and Vault if retiring; remove the webhook/token. Do not delete the incident register to stop monitoring. Export the handover/final register and arrange retention/access with the team.
 
-For longer operation, set a team-approved retention policy, archive necessary version/history records, monitor Supabase size/egress and Vercel runtime, and review enabled sources/credentials. No automatic deletion of evidence is implemented. For revoking a user, remove their `team_members` row and revoke their Supabase sessions; API membership is checked on every request.
+For longer operation, set a team-approved retention policy, archive necessary version/history records, monitor Supabase size/egress and Vercel runtime, and review enabled sources/credentials. No automatic deletion of evidence is implemented. There is no per-user access to revoke in this mode. Supabase team membership does not restrict the server routes. To restrict access later, implement authentication or an intentional deployment-level access policy.

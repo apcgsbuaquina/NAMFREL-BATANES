@@ -1,12 +1,12 @@
 import {z} from 'zod';
-import {teamUser,failure,HttpError} from '@/lib/auth';
+import {dashboardUser,failure,HttpError} from '@/lib/auth';
 import {db,checked} from '@/lib/db';
 import {monitor} from '@/lib/monitor';
 import {findingSchema,safeUrl,sourceSchema} from '@/lib/validation';
 import {canonicalUrl} from '@/lib/safe-http';
 export const maxDuration=120;
 export async function POST(request:Request) {try {
- const user=await teamUser(request,true);if(Number(request.headers.get('content-length')??0)>50000) throw new HttpError(413,'Request too large');
+ const user=await dashboardUser(request,true);if(Number(request.headers.get('content-length')??0)>50000) throw new HttpError(413,'Request too large');
  const body=await request.text();if(body.length>50000) throw new HttpError(413,'Request too large');
  const {action,...input}=JSON.parse(body);const client=db();
  if(action==='check') return Response.json(await monitor(true));

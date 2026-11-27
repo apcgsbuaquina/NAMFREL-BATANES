@@ -5,7 +5,7 @@ const base=new URL(origin);const client=db();
 // Deliberately do not invoke the scheduler with its secret: this verifies a Cron-produced run.
 const denied=await fetch(new URL('/api/monitor',base),{method:'POST',signal:AbortSignal.timeout(10000)});
 assert.equal(denied.status,401,'Unauthenticated scheduler request must be rejected');
-const privateData=await fetch(new URL('/api/dashboard',base),{signal:AbortSignal.timeout(10000)});assert.equal(privateData.status,401,'Dashboard API requires team login');
+const publicData=await fetch(new URL('/api/dashboard',base),{signal:AbortSignal.timeout(10000)});assert.equal(publicData.status,200,'Dashboard API must load without sign-in');
 const cfg=checked(await client.from('monitor_config').select('*').single()).data;
 assert.ok(cfg.scheduled_verified_at,'No successful scheduled collection is recorded. Wait for actual Supabase Cron execution.');
 const run=checked(await client.from('runs').select('*').eq('trigger_kind','scheduled').in('status',['completed','degraded']).gt('collected',0).order('finished_at',{ascending:false}).limit(1).single()).data;

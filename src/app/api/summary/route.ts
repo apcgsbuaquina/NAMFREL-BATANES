@@ -1,7 +1,7 @@
-import {teamUser,failure} from '@/lib/auth';
+import {dashboardUser,failure} from '@/lib/auth';
 import {db,checked} from '@/lib/db';
 import {phTime,urgencies} from '@/lib/types';
-export async function GET(request:Request) {try {await teamUser(request);const c=db();
+export async function GET(request:Request) {try {await dashboardUser(request);const c=db();
  const config=checked(await c.from('monitor_config').select('*').single()).data;
  const final=checked(await c.from('final_summaries').select('*').eq('window_end',config.ends_at).maybeSingle()).data;
  let incidents:any[]=[];let sources:any[]=[];let ops:any[]=[];let reports:any[]=[];

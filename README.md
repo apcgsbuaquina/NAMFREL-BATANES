@@ -1,8 +1,8 @@
 # Batanes Election Incident Monitor
 
-Private NAMFREL Incident Report Intake Team application: Next.js App Router + TypeScript, Supabase Auth/PostgreSQL, Vercel serverless collection, and Supabase Cron HTTP checks. All displayed times use Asia/Manila (UTC+8); stored times are UTC `timestamptz`.
+NAMFREL Incident Report Intake Team application with no sign-in: Next.js App Router + TypeScript, Supabase PostgreSQL, Vercel serverless collection, and Supabase Cron HTTP checks. All displayed times use Asia/Manila (UTC+8); stored times are UTC `timestamptz`.
 
-**Delivery status: implemented and tested locally; NOT deployed and NOT actively monitoring.** No Vercel login or Supabase credentials were available. There are no fabricated live incidents. See [actual test results](docs/TEST-RESULTS.md) and [configuration/deployment instructions](docs/DEPLOYMENT.md).
+**Verification status: implemented and tested locally; production deployment and scheduled monitoring have not been verified in this session.** There are no fabricated live incidents. See [actual test results](docs/TEST-RESULTS.md) and [configuration/deployment instructions](docs/DEPLOYMENT.md).
 
 ## Run locally
 
@@ -17,7 +17,7 @@ npm.cmd run seed
 npm.cmd run dev
 ```
 
-Open http://localhost:3000. Without Supabase variables the app shows a configuration-required screen. With them it requires an invited, allowlisted team account. Local development does not install a scheduler; Supabase cannot call localhost. Production monitoring runs entirely on hosted services after deployment.
+Open http://localhost:3000. Without Supabase variables the app shows a configuration-required screen. With the project URL and server key configured, it opens directly with no account, password or sign-in. Anyone who can reach the site can view reports and use its controls. All database calls go through server routes; direct anonymous Supabase access remains denied by RLS. Local development does not install a scheduler; Supabase cannot call localhost. Production monitoring runs entirely on hosted services after deployment.
 
 ```powershell
 npm.cmd run typecheck
@@ -33,9 +33,9 @@ npm.cmd run probe
 - Configurable RSS/Atom, advisory-page, listing-page and optional Brave Search API adapters; conditional requests, robots checks, paced requests, timeouts and bounded retries.
 - Persistent discovery queue, separate source reports and content versions, canonical-URL matching, content fingerprints, correction history, manually linked corroborating reports and deduplicated alerts.
 - PostgreSQL lease and fencing; configurable window and interval; shutdown gate; final register snapshot on the first post-window call.
-- Responsive private dashboard: urgency counts, source health, distinct election/deployment/boat/materials status cards, filtered register, advisory watchlist, evidence/history, manual intake/review/linking, check now, pause/resume, CSV and handover summary.
-- Dedicated scheduler secret, Supabase Auth team allowlist and RLS; safe outbound HTTP with public DNS validation, pinned connections and redirect revalidation. Manually submitted links are stored and never fetched.
-- Optional internal HTTPS notification webhook with idempotency keys and durable delivery history. No email/social/public publishing or background browser notification integration is claimed.
+- Responsive dashboard without sign-in: urgency counts, source health, distinct election/deployment/boat/materials status cards, filtered register, advisory watchlist, evidence/history, manual intake/review/linking, check now, pause/resume, CSV and handover summary.
+- Dedicated scheduler secret, server-only database credentials and RLS; safe outbound HTTP with public DNS validation, pinned connections and redirect revalidation. Manually submitted links are stored and never fetched.
+- Optional internal HTTPS notification webhook with idempotency keys and durable delivery history. No email/social publishing or background browser notification integration is claimed. Dashboard reports are readable by anyone who can reach the deployment URL.
 
 ## Deliberate verification limits
 

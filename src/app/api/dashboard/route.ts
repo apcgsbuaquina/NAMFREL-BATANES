@@ -1,7 +1,7 @@
-import {teamUser,failure} from '@/lib/auth';
+import {dashboardUser,failure} from '@/lib/auth';
 import {db,checked} from '@/lib/db';
 export const dynamic='force-dynamic';
-export async function GET(request:Request) {try {await teamUser(request);const client=db();
+export async function GET(request:Request) {try {await dashboardUser(request);const client=db();
  const specs=[['config','monitor_config',1],['incidents','incidents',2000],['items','source_items',4000],['sources','sources',100],['runs','runs',30],['checks','source_checks',100],['notifications','notifications',200],['operational','operational_status',4],['summaries','final_summaries',10],['queue','collection_queue',200]] as const;
  const result=await Promise.all(specs.map(async([key,table,limit])=>{
  const order=table==='incidents'?'updated_at':table==='runs'?'started_at':table==='source_checks'?'checked_at':table==='notifications'||table==='final_summaries'?'created_at':table==='source_items'?'last_seen_at':'id';
