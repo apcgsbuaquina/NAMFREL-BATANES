@@ -5,9 +5,12 @@ const eng=require('@tesseract.js-data/eng');
 (async()=>{
  let ocr,stage='load PDF library';
  try {
+  if(typeof workerData?.pdfBase64!=='string'||workerData.pdfBase64.length>2700000)throw new Error('Invalid bulletin worker payload');
+  const bytes=new Uint8Array(Buffer.from(workerData.pdfBase64,'base64'));
+  if(!bytes.length||Buffer.from(bytes.subarray(0,5)).toString()!=='%PDF-')throw new Error('Invalid bulletin worker payload');
   const {getDocumentProxy,extractText,renderPageAsImage}=await import('unpdf');
   stage='parse PDF';
-  const pdf=await getDocumentProxy(new Uint8Array(workerData),{maxImageSize:8000000,isEvalSupported:false,isOffscreenCanvasSupported:false,isImageDecoderSupported:false});
+  const pdf=await getDocumentProxy(bytes,{maxImageSize:8000000,isEvalSupported:false,isOffscreenCanvasSupported:false,isImageDecoderSupported:false});
   if(pdf.numPages!==1)throw new Error('Weekly bulletin page count changed; manual review required');
   stage='extract PDF text';const extracted=await extractText(pdf,{mergePages:true});
   let text=extracted.text,method='PDF text',confidence=null;

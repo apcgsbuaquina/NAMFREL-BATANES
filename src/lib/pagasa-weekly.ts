@@ -10,7 +10,9 @@ export type BulletinText=z.infer<typeof resultSchema>;
 export function readWeeklyPdf(bytes:Uint8Array,timeout=18000):Promise<BulletinText>{
  if(bytes.byteLength>2000000||Buffer.from(bytes.subarray(0,5)).toString()!=='%PDF-')return Promise.reject(new Error('Invalid or oversized bulletin PDF'));
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(join(process.cwd(),'scripts/workers/pagasa-pdf.cjs'),{workerData:bytes,execArgv:[],resourceLimits:{maxOldGenerationSizeMb:256,maxYoungGenerationSizeMb:32},stdout:true,stderr:true});
+  // Hosting instrumentation may spread workerData into a plain object. A typed array
+  // then loses its length; use a named string field that survives that wrapping.
+  const worker=new Worker(join(process.cwd(),'scripts/workers/pagasa-pdf.cjs'),{workerData:{pdfBase64:Buffer.from(bytes).toString('base64')},execArgv:[],resourceLimits:{maxOldGenerationSizeMb:256,maxYoungGenerationSizeMb:32},stdout:true,stderr:true});
   // Do not print untrusted PDF text or worker output into hosting logs.
   worker.stdout?.resume();worker.stderr?.resume();
   let settled=false;
