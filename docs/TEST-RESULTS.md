@@ -1,6 +1,6 @@
 # Verification results — 28 November 2026
 
-**Production dashboard and real scheduled monitoring are verified.** A scheduled run completed at **2:30 a.m. PHT on 28 November 2026**, collecting five sources with one weekly-outlook extraction failure. The replacement weekly PDF adapter subsequently passed actual retrieval and conditional-request tests locally; deployed verification is recorded below. The current actual source-probe artifact was generated around **2:32 a.m. PHT on 28 November**. External alert delivery remains unconfigured and unverified.
+**Production dashboard and real scheduled monitoring are verified.** The repaired production collector completed at **2:41 a.m. PHT on 28 November 2026**, collecting all six enabled sources with zero failures. This repair acceptance check was manual. The latest independently verified scheduled run completed at **2:30 a.m. PHT**, before the PDF repair, collecting five sources with one weekly-outlook extraction failure. The current actual source-probe artifact was generated around **2:32 a.m. PHT on 28 November**. External alert delivery remains unconfigured and unverified.
 
 ## Actual live-source adapter tests
 
@@ -28,6 +28,12 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 `npm.cmd test`: **29 passed, 0 failed**, including no-sign-in, dashboard error, check-log, scheduling and PDF regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The production build generated all seven API routes plus the dashboard.
 
 The PDF tests cover OCR evidence labeling, Philippine publication-time parsing, missing/expired validity rejection, conditional requests skipping OCR, failed retrieval/OCR remaining failures, non-PDF input rejection, worker timeout termination and blocking the document exception for any other URL. Build tracing was checked for the worker script, PDF library, OCR worker/core and bundled English model. The fixed official URL remains subject to robots, public DNS pinning, HTTPS, a 2 MB download cap and network timeouts. Parsing/rendering/OCR occurs in a disposable memory-limited worker with an 18-second deadline; only one page is accepted.
+
+## Deployed weekly PDF repair
+
+Run `3b58e2a3-829c-4c21-9353-6d6d5a0622b6` completed from Vercel at `2026-11-27T18:41:26.433707Z` (28 November 2:41 a.m. PHT), with `collected=6`, `failures=0`, and status `completed`. The weekly source's error is cleared by successful collection. Its source and report check entries are visible through the production Check log API, with the official PDF evidence URL and publication time `2026-11-27T04:00:00Z` (27 November noon PHT). The dashboard status calculation returns `Enabled`. An unauthenticated POST to the scheduled endpoint still returns 401.
+
+The first deployed PDF attempts failed because the reader received an empty byte payload despite successful download. A named base64 worker-data field preserves the bytes in the instrumented hosting runtime; the next actual deployed check passed. These failed attempts remain in history. Only the existing weekly source configuration and its old HTTP validators were updated; other sources, monitoring settings and prior records were preserved. No new keys, migrations or external AI/OCR service are required. OCR adds ordinary hosting CPU/memory usage on changed bulletins; HTTP 304 skips it.
 
 | Behavior | Evidence / scope |
 |---|---|
