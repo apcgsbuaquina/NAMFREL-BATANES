@@ -5,8 +5,8 @@ import {canonicalUrl,publicIp,validateUrl} from '../src/lib/safe-http';
 import {discover,extract,fingerprint,parseFeed,publicationTime} from '../src/lib/collection';
 import {findingSchema} from '../src/lib/validation';
 import {schedulerAuthorized,dashboardUser} from '../src/lib/auth';
-import {monitorState} from '../src/lib/status';
-import {POST} from '../src/app/api/monitor/route';
+import {monitorState,nextCheck} from '../src/lib/status';
+import {POST,GET as monitorHealth} from '../src/app/api/monitor/route';
 import {csvCell} from '../src/app/api/export/route';
 import type {Source,Item} from '../src/lib/types';
 export const source:Source={id:'fixture',name:'SIMULATED fixture publisher',kind:'feed',url:'https://example.org/feed',allowedHosts:['example.org'],enabled:true,official:false,scope:'Batanes',notes:'TEST ONLY'};
@@ -30,3 +30,17 @@ test('scheduler requests require an exact dedicated secret and never fall throug
 test('dashboard needs no account; mutations still require the configured browser origin',async()=>{const previous=process.env.APP_ORIGIN;process.env.APP_ORIGIN='https://example.org';try{assert.equal((await dashboardUser(new Request('https://example.org'))).id,'anonymous-dashboard');assert.equal((await dashboardUser(new Request('https://example.org',{headers:{origin:'https://example.org'}}),true)).id,'anonymous-dashboard');await assert.rejects(dashboardUser(new Request('https://example.org',{headers:{origin:'https://evil.example.org'}}),true),/Invalid request origin/);await assert.rejects(dashboardUser(new Request('https://example.org'),true),/Invalid request origin/);}finally{if(previous===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=previous;}});
 test('dashboard cannot claim active monitoring before a real scheduled collection',()=>{const c={enabled:true,starts_at:'2026-11-27T00:00Z',ends_at:'2026-11-28T16:00Z',interval_minutes:5};const now=new Date('2026-11-27T09:00Z').valueOf();assert.equal(monitorState(c,[],[],now),'Awaiting scheduled verification');assert.equal(monitorState({...c,enabled:false},[],[],now),'Paused');assert.equal(monitorState(c,[],[],new Date('2026-11-28T16:00Z').valueOf()),'Ended');assert.equal(monitorState({...c,scheduled_verified_at:'2026-11-27T08:00Z'},[],[],now),'Degraded');});
 test('CSV guards spreadsheet formulas and escapes quotes',()=>{assert.equal(csvCell('=HYPERLINK("bad")'),'"\'=HYPERLINK(""bad"")"');assert.equal(csvCell('a,b'),'"a,b"');});
+
+test('an unverified scheduler has no invented next-check countdown',()=>{
+ const now=new Date('2026-11-28T01:00:00Z').valueOf(),config={enabled:true,starts_at:'2026-11-27T00:00:00Z',ends_at:'2026-11-28T16:00:00Z',interval_minutes:5,last_started_at:null,scheduled_verified_at:null};
+ assert.deepEqual(nextCheck(config,now),{at:null,message:'Scheduler not verified'});
+ assert.deepEqual(nextCheck({...config,last_started_at:'2026-11-28T00:58:00Z'},now),{at:null,message:'Scheduler not verified'});
+ const overdue=nextCheck({...config,last_started_at:'2026-11-28T00:40:00Z',scheduled_verified_at:'2026-11-28T00:40:00Z'},now);
+ assert.equal(overdue.at,'2026-11-28T00:45:00.000Z');assert.match(overdue.message,/Overdue/);
+});
+
+test('scheduler secret health check validates credentials without starting collection',async()=>{
+ const before=process.env.MONITOR_SECRET;process.env.MONITOR_SECRET='x'.repeat(40);
+ try {assert.equal((await monitorHealth(new Request('https://example.org/api/monitor'))).status,401);const response=await monitorHealth(new Request('https://example.org/api/monitor',{headers:{authorization:'Bearer '+'x'.repeat(40)}}));assert.equal(response.status,200);assert.deepEqual(await response.json(),{authorized:true,collectionStarted:false});}
+ finally{if(before===undefined)delete process.env.MONITOR_SECRET;else process.env.MONITOR_SECRET=before;}
+});

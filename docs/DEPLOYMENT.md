@@ -64,6 +64,8 @@ select cron.alter_job(
 );
 ```
 
+The Controls tab now includes these Vault instructions and a Copy cron setup SQL button. The installer validates both Vault values and creates or updates only the named job. Resume does not install this job. Until a scheduled collection is verified, the dashboard shows Scheduler not verified instead of an estimated next-check time.
+
 The first scheduled check occurs at the next due tick. Wait for an actual Cron execution; do not substitute clicking Check now. Inspect:
 
 ```sql

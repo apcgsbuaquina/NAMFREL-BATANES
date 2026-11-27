@@ -6,11 +6,15 @@ Supabase Cron HTTP POST → Vercel secret authentication → SQL enabled/window/
 
 Every successful source has its own timestamp; one failure does not erase other successful collections. An interrupted invocation's lease expires after 110 seconds. A later invocation marks it abandoned and takes a new lease. Source/incident ingestion checks the lease token, expiry, enabled flag and end boundary under a row lock, so an expired collector cannot write over the new owner. Source-check logs are diagnostic and may finish after a pause; pause prevents subsequent incident ingestion. Existing queued notifications may still complete an in-flight delivery. For immediate full shutdown, disable the job and remove the webhook configuration as well as pausing.
 
-Due time is based on last start, preventing duplicate scheduler ticks from doing repeated work. The scheduler's HTTP body contains no keys; the dedicated secret is an Authorization header. Manual Check now is available without sign-in and uses the same lock/window gate; it bypasses only the due interval. No dashboard timer performs collection. Data display does not keep the monitor alive.
+Due time is based on last start, preventing duplicate scheduler ticks from doing repeated work. The scheduler's HTTP body contains no keys; the dedicated secret is an Authorization header. Manual Check now is available without sign-in and uses the same lock/window gate; it bypasses only the due interval. No dashboard timer performs collection. The visible dashboard and first page of the check log refresh stored data every 30 seconds; those read-only requests never invoke collection, never mark a scheduled check verified and do not keep the collector alive. Older history pages stay anchored until manually refreshed.
 
 ## Dashboard access
 
 The dashboard and all its controls are intentionally available without an account. Anyone who can reach the URL can read and edit reports, update sources, change monitoring controls or submit a check. Origin checks reject cross-site browser submissions; they do not authenticate users or stop a direct client from supplying an Origin header. Audit entries use `anonymous-dashboard`, with no claim of individual identity. Server credentials and the scheduler secret remain private, and direct anonymous database access remains denied by RLS.
+
+## Installing the scheduler
+
+Resume enables the database gate only. It does not create a Supabase Cron job. In Controls, Automatic five-minute checks lists the two required Vault values and provides copyable installer SQL. Run it once through your project SQL editor, then verify a real scheduled run and its HTTP result. Until that happens, Next expected reads Scheduler not verified. An already verified but overdue check keeps its past due time instead of continually moving forward.
 
 ## Reading the dashboard
 

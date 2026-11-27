@@ -9,10 +9,11 @@ export function CheckLogTable({entries}:{entries:any[]}) {
 }
 export default function CheckLog({sources,enabled}:{sources:any[];enabled:boolean}) {
  const [filters,setFilters]=useState({scope:'all',result:'all',source:'',q:''}),[search,setSearch]=useState(''),[page,setPage]=useState(0),[asOf,setAsOf]=useState(''),[data,setData]=useState<any>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
- useEffect(()=>{const controller=new AbortController();setLoading(true);setError('');
+ useEffect(()=>{const controller=new AbortController();setLoading(!data);setError('');
   const params=new URLSearchParams({scope:filters.scope,result:filters.result,page:String(page)});if(filters.source)params.set('source',filters.source);if(filters.q)params.set('q',filters.q);if(asOf)params.set('before',asOf);
   fetch('/api/check-log?'+params,{signal:controller.signal}).then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error??'Unable to load the check log.');return result;}).then(result=>{if(!controller.signal.aborted)setData(result);}).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();
  },[filters,page,asOf,refresh]);
+ useEffect(()=>{if(page!==0||asOf)return;const timer=setInterval(()=>{if(document.visibilityState==='visible')setRefresh(r=>r+1);},30000);return()=>clearInterval(timer);},[page,asOf]); // Refresh displayed history only; never invoke monitoring.
  function changeFilter(key:string,value:string){setFilters({...filters,[key]:value,...(key==='scope'&&value==='pending'?{result:'all'}:{})});setPage(0);setAsOf('');setData(null);}
  const entries=data?.entries??[],count=data?.count??0,hasLegacy=entries.some((entry:any)=>entry.legacy);
  return <section className="panel register"><div className="section-heading"><div><h2>Check log</h2><p>Source requests and report assessments, including checks that produced no finding.</p></div><button disabled={loading} onClick={()=>{setPage(0);setAsOf('');setRefresh(r=>r+1);}}>Refresh log</button></div>

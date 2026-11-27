@@ -1,6 +1,6 @@
 # Verification results — 27 November 2026
 
-**Monitoring is paused.** The configured Supabase project has now been verified with real read requests, and the previously empty source registry has been initialized with 10 configured source entries. No successful scheduled production invocation or external alert delivery has been verified. The latest successful actual source probe completed at **5:54 p.m. PHT on 27 November 2026** (exact UTC timestamps are in the JSON artifact). This is a source-adapter check, not a scheduled monitoring run.
+**On-demand collection is working; automatic scheduling is not yet configured.** The monitor is enabled and a real manual collection completed on 28 November 2026. Supabase contains 10 configured source entries. No successful scheduled production invocation or external alert delivery has been verified. The latest successful actual source probe completed at **5:54 p.m. PHT on 27 November 2026** (exact UTC timestamps are in the JSON artifact). This is a source-adapter check, not a scheduled monitoring run.
 
 ## Actual live-source adapter tests
 
@@ -24,7 +24,7 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **23 passed, 0 failed**, including no-sign-in, dashboard error and check-log regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **26 passed, 0 failed**, including no-sign-in, dashboard error, check-log and scheduling regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
 
 | Behavior | Evidence / scope |
 |---|---|
@@ -67,6 +67,16 @@ A PostgreSQL integration check now executes every dashboard table/sort combinati
 The Check log adds no schema migration. Its queries were run read-only against the configured Supabase project: all-history, report/no-finding, pending-full-article, and source-filtered queries returned HTTP 200. There were no recorded checks or queued articles at that point; no simulated entries were inserted into the live project.
 
 New automated tests verify that limited/failed retrieval never becomes a neutral result, legacy logs retain unknown outcomes, structured metadata round-trips, unflagged evidence renders, suspected links are defanged, filter/pagination inputs are bounded, and pagination reaches later stored records. An isolated monitoring invocation with simulated collector/database transport verifies that an unflagged full-text report produces a persisted check-log entry with no incident classification. The PostgreSQL integration test confirms that an unflagged report does not add an incident/alert and that the structured log record persists in the existing table.
+
+## First real collection and missing scheduler
+
+After the user enabled collection, the live database still had zero runs, source checks or last-start timestamps. The user confirmed they had only clicked Resume and had not created the Supabase Cron job. Resume is only an application gate; no background invocation existed to perform collection.
+
+A real manual request through the deployed Check now action completed with five successful sources and one failure. The run ID is `b5d1a991-7ca6-48cf-83c7-0e01640c1beb`. It populated 13 check-log entries and two provisional findings. PNA national, PNA provincial, Philstar RSS, PAGASA daily weather and PAGASA gale collection succeeded from Vercel. PAGASA weekly extraction failed with `Advisory extraction too short` and remains a visible coverage gap. Source-success timestamps were around 12:57 a.m. PHT on 28 November. This manual run does not mark scheduling verified.
+
+The invented next-check estimate was removed for unverified scheduling. Controls now includes Vault names, endpoint instructions and a copyable Cron SQL installer. Display data refreshes every 30 seconds while visible; these reads never trigger collection and do not replace Supabase Cron. Pagination of older log history remains anchored.
+
+New tests prove that an unverified scheduler never acquires a fabricated countdown, overdue times stay in the past, and the protected GET credential check does not start collection. A PostgreSQL test with clearly simulated Cron/Vault/HTTP extensions verifies installer preflight, same-name job updates, bounded HTTP configuration and post-window suppression. It does not prove actual Supabase Cron execution. Actual unattended execution still requires the user to install the job using their project SQL access.
 
 ## Remaining acceptance tests
 
