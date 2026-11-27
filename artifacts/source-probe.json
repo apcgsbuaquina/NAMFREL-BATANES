@@ -1,37 +1,37 @@
 {
-  "testedAt": "2026-11-27T09:54:33.311Z",
+  "testedAt": "2026-11-27T18:32:36.237Z",
   "test": "Actual application adapter requests; no fabricated data",
   "results": [
     {
       "id": "pna-national",
       "url": "https://www.pna.gov.ph/news/national",
-      "articleUrl": "https://www.pna.gov.ph/article/senate-restores-amlc-p335-m-budget-for-2027",
-      "started": "2026-11-27T09:54:22.800Z",
+      "articleUrl": "https://www.pna.gov.ph/article/gsis-raises-pensioners-christmas-cash-gift-to-up-to-15k",
+      "started": "2026-11-27T18:32:21.576Z",
       "status": "success",
       "items": 20,
-      "detail": "Underlying article extracted (3128 characters)"
+      "detail": "Underlying article extracted (2342 characters)"
     },
     {
       "id": "pna-provincial",
       "url": "https://www.pna.gov.ph/news/provincial",
-      "articleUrl": "https://www.pna.gov.ph/article/gsis-launches-eco-friendly-mobility-loan-for-tacloban-pensioners",
-      "started": "2026-11-27T09:54:24.959Z",
+      "articleUrl": "https://www.pna.gov.ph/article/antique-facility-assists-17-abused-children",
+      "started": "2026-11-27T18:32:23.710Z",
       "status": "success",
       "items": 20,
-      "detail": "Underlying article extracted (3418 characters)"
+      "detail": "Underlying article extracted (2557 characters)"
     },
     {
       "id": "pagasa-weather",
       "url": "https://www.pagasa.dost.gov.ph/weather",
-      "started": "2026-11-27T09:54:26.939Z",
+      "started": "2026-11-27T18:32:25.701Z",
       "status": "success",
       "items": 1,
       "detail": ""
     },
     {
       "id": "pagasa-weekly",
-      "url": "https://www.pagasa.dost.gov.ph/weather/weather-outlook-weekly",
-      "started": "2026-11-27T09:54:28.527Z",
+      "url": "https://pubfiles.pagasa.dost.gov.ph/tamss/weather/outlook.pdf",
+      "started": "2026-11-27T18:32:27.148Z",
       "status": "success",
       "items": 1,
       "detail": ""
@@ -39,7 +39,7 @@
     {
       "id": "pagasa-gale",
       "url": "https://www.pagasa.dost.gov.ph/marine/gale-warning",
-      "started": "2026-11-27T09:54:29.379Z",
+      "started": "2026-11-27T18:32:32.863Z",
       "status": "success",
       "items": 1,
       "detail": ""
@@ -47,37 +47,37 @@
     {
       "id": "philstar-headlines",
       "url": "https://www.philstar.com/rss/headlines",
-      "articleUrl": "https://www.philstar.com/headlines/2026/11/27/2573060/vp-sara-duterte-we-will-accept-whatever-impeachment-verdict",
-      "started": "2026-11-27T09:54:30.350Z",
+      "articleUrl": "https://www.philstar.com/headlines/2026/11/28/2573113/internal-probe-led-graft-case-vs-employees-landbank",
+      "started": "2026-11-27T18:32:33.354Z",
       "status": "success",
       "items": 10,
-      "detail": "Underlying article extracted (2686 characters)"
+      "detail": "Underlying article extracted (1612 characters)"
     },
     {
       "id": "brave-search",
       "url": "https://api.search.brave.com/res/v1/web/search",
-      "started": "2026-11-27T09:54:33.310Z",
+      "started": "2026-11-27T18:32:36.236Z",
       "status": "failed",
       "detail": "Brave API key not configured; search coverage unavailable"
     },
     {
       "id": "comelec",
       "url": "https://comelec.gov.ph/",
-      "started": "2026-11-27T09:54:33.310Z",
+      "started": "2026-11-27T18:32:36.236Z",
       "status": "not configured",
       "detail": "No verified adapter/issuance path. Manual verification needed; do not infer legal ban dates."
     },
     {
       "id": "pcg",
       "url": "https://coastguard.gov.ph/",
-      "started": "2026-11-27T09:54:33.310Z",
+      "started": "2026-11-27T18:32:36.236Z",
       "status": "not configured",
       "detail": "No verified Batanes route notice adapter. Boat departures and port restrictions remain unverified."
     },
     {
       "id": "namfrel",
       "url": "https://namfrel.org.ph/",
-      "started": "2026-11-27T09:54:33.310Z",
+      "started": "2026-11-27T18:32:36.236Z",
       "status": "not configured",
       "detail": "No verified deployment integration. Public news does not establish team deployment; Facebook/private messages are manual only."
     }

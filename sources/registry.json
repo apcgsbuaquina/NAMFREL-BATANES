@@ -50,16 +50,15 @@
     "id": "pagasa-weekly",
     "name": "PAGASA weekly outlook",
     "kind": "page",
-    "url": "https://www.pagasa.dost.gov.ph/weather/weather-outlook-weekly",
+    "url": "https://pubfiles.pagasa.dost.gov.ph/tamss/weather/outlook.pdf",
     "selector": ".article-content",
     "allowedHosts": [
-      "www.pagasa.dost.gov.ph",
-      "pagasa.dost.gov.ph"
+      "pubfiles.pagasa.dost.gov.ph"
     ],
     "enabled": true,
     "official": true,
     "scope": "regional",
-    "notes": "HTML advisory body; verified selector excludes page navigation. Publication from explicit PAGASA issue time."
+    "notes": "Official PDF linked by PAGASA's weekly page, whose HTML forecast is currently empty. One-page PDF text or local English OCR; issue and validity dates required. OCR evidence remains provisional and needs visual review. No external AI service."
   },
   {
     "id": "pagasa-gale",

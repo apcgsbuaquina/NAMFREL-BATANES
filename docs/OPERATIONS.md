@@ -70,6 +70,7 @@ Copy handover includes urgency totals, separate operational states, evidence, so
 | `skip: paused`, `before start`, `not due`, `ended`, `locked` | Expected gate; inspect config/last run/lease rather than repeatedly calling |
 | Stuck running | Lease auto-expires. Next eligible check reclaims it. Investigate duration/DB/network rather than manually stealing active locks |
 | Source HTTP error, robots unavailable, no selector | Listed as a coverage gap. Test adapter, follow access policy, update narrow selector only after inspection; use manual intake meanwhile |
+| PAGASA weekly HTML says extraction too short | The HTML forecast is empty while the official PDF has the bulletin. Deploy the PDF reader and change only `pagasa-weekly` to `https://pubfiles.pagasa.dost.gov.ph/tamss/weather/outlook.pdf` with allowed host `pubfiles.pagasa.dost.gov.ph`. The bundled worker reads PDF text or performs local OCR; no API key is needed. Missing dates, stale validity, low OCR quality, changed page count or an 18-second processing timeout remain coverage gaps |
 | Listing works but no incidents | Many reports are unrelated. Review source register/queue and provisional relevance filter; no incident is fabricated to fill the register |
 | Old or missed articles | Persistent queue revisits survive restarts; feeds/listings have limited windows. Add supported search/API or manual source evidence for reports outside them |
 | No external alert | Channel must be configured; only HIGH/CRITICAL eligible. Inspect history, receiver acknowledgement and queued/uncertain/sending state |

@@ -6,3 +6,4 @@ node_modules/
 *.tsbuildinfo
 .npm-cache/
 artifacts/*.private.json
+tmp/

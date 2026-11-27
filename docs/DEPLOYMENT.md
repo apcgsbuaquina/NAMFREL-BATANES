@@ -1,6 +1,6 @@
 # Configure, deploy and activate
 
-Production scheduling has not been verified in this session. Use a **new isolated Supabase project** and **new Vercel project**. No subscriptions were purchased. Supabase and Vercel account/project authorization is still needed; the existing Vercel CLI reports no credentials.
+The current production dashboard is https://namfrel-batanes.vercel.app/ and real scheduled collection has been verified. The following instructions also support a fresh installation in an isolated Supabase/Vercel project. No subscriptions were purchased.
 
 ## 1. Supabase database (no account sign-in)
 
@@ -28,17 +28,19 @@ There is no AI key: AI is deliberately disabled. No incident information is sent
 
 ## 3. Vercel
 
-1. Authenticate with `vercel login`, then run `vercel` from this project, choosing **a new project**. Alternatively push to a new private repository and import it in Vercel. Framework is Next.js; build is `npm run build`; default output; Node 24 or supported Node 22.13+.
+1. Authenticate with `vercel login`, then run `vercel` from this project, choosing **a new project**. Alternatively push to a new private repository and import it in Vercel. Framework is Next.js; build is `npm run build`; default output; Node 24 (pinned in `package.json`).
 2. Add required environment variables for Production. The server secret must never have a `NEXT_PUBLIC_` prefix. The old anon/publishable key variable can remain but is no longer needed. Set `APP_ORIGIN` to the exact assigned production origin and redeploy with `vercel --prod`. Changing public variables requires rebuilding.
 3. Verify that the production home page and register load without any sign-in. Verify manual intake/review, source controls, CSV and handover work. A dashboard bearer token is not needed. The scheduled endpoint must still return JSON 401 when its dedicated secret is missing.
 4. `/api/monitor` uses Node runtime and `maxDuration=120`; its internal work budget is 80 seconds, with a 110-second database lease. Confirm your Vercel plan permits this duration and outbound requests. Normal requests are much shorter. See [Vercel duration configuration](https://vercel.com/docs/functions/configuring-functions/duration).
 5. Vercel deployment protection must allow the Cron request to reach `/api/monitor`. App sign-in has been removed. Vercel platform protection is a separate setting; if organizational protection is mandatory, configure its documented machine-access mechanism in the Cron headers instead of disabling protection across unrelated projects. Do not place bypass secrets in URLs. A Vercel 401 HTML response is distinct from this application's JSON 401.
 
-No alternative hosting service was substituted for Vercel. No deployment URL exists until these steps are completed.
+No alternative hosting service was substituted for Vercel. Fresh installations receive their own URL after these steps.
 
 ## 4. Source configuration
 
-Run `npm.cmd run probe` on a network allowed to reach the sources. Inspect `artifacts/source-probe.json`. Local success does not prove Vercel egress works; inspect source checks after the first deployed run. The initial registry contains verified PNA listing paths, three PAGASA HTML bodies and Philstar RSS. COMELEC, PCG and NAMFREL candidates are disabled because they lack verified adapters. Batanes local authorities/disaster offices/operators remain manual coverage gaps.
+Run `npm.cmd run probe` on a network allowed to reach the sources. Inspect `artifacts/source-probe.json`. Local success does not prove Vercel egress works; inspect source checks after the first deployed run. The registry contains PNA listings, PAGASA daily/gale HTML, the official PAGASA weekly PDF and Philstar RSS. COMELEC, PCG and NAMFREL candidates are disabled because they lack verified adapters. Batanes local authorities/disaster offices/operators remain manual coverage gaps.
+
+For an existing installation, update only the `pagasa-weekly` source using its current registry entry. Do not re-seed the entire registry if other sources have been customized. No database migration or new environment variable is needed for PDF support. Next's tracing includes the disposable worker, native PDF renderer, local OCR engine and English model in both collection endpoints. No model downloads or persistent filesystem writes occur at runtime. Arbitrary/manual PDF URLs remain unfetched.
 
 Edit sources in the Sources tab, or change `sources/registry.json` and seed it. An edit requires an explicit selector for page content or listing links, and an exact hostname allowlist for source and article URLs. Do not enable arbitrary suspected phishing sites or use a broad page-body selector that incorporates changing navigation/ads. `official` is metadata, not automatic confidence. The optional Brave source requires both a key and enabling its row; it saves snippets and never auto-fetches arbitrary search destinations.
 

@@ -1,6 +1,6 @@
-# Verification results — 27 November 2026
+# Verification results — 28 November 2026
 
-**On-demand collection is working; automatic scheduling is not yet configured.** The monitor is enabled and a real manual collection completed on 28 November 2026. Supabase contains 10 configured source entries. No successful scheduled production invocation or external alert delivery has been verified. The latest successful actual source probe completed at **5:54 p.m. PHT on 27 November 2026** (exact UTC timestamps are in the JSON artifact). This is a source-adapter check, not a scheduled monitoring run.
+**Production dashboard and real scheduled monitoring are verified.** A scheduled run completed at **2:30 a.m. PHT on 28 November 2026**, collecting five sources with one weekly-outlook extraction failure. The replacement weekly PDF adapter subsequently passed actual retrieval and conditional-request tests locally; deployed verification is recorded below. The current actual source-probe artifact was generated around **2:32 a.m. PHT on 28 November**. External alert delivery remains unconfigured and unverified.
 
 ## Actual live-source adapter tests
 
@@ -8,12 +8,13 @@ These requests used the application HTTP/collection code, including robots check
 
 | Exact source | Actual outcome |
 |---|---|
-| https://www.pna.gov.ph/news/national | Success; 20 article links discovered; sampled underlying article extracted, 3,128 characters |
-| https://www.pna.gov.ph/news/provincial | Success; 20 article links discovered; sampled underlying article extracted, 3,418 characters |
+| https://www.pna.gov.ph/news/national | Success; 20 article links discovered; sampled underlying article extracted, 2,342 characters |
+| https://www.pna.gov.ph/news/provincial | Success; 20 article links discovered; sampled underlying article extracted, 2,557 characters |
 | https://www.pagasa.dost.gov.ph/weather | Success; dated daily advisory body extracted; navigation and temperature/image sections excluded |
-| https://www.pagasa.dost.gov.ph/weather/weather-outlook-weekly | Success; dated weekly outlook body extracted |
+| https://www.pagasa.dost.gov.ph/weather/weather-outlook-weekly | Failure reproduced: empty forecast container and placeholder issue/validity fields; this is not a no-finding result |
+| https://pubfiles.pagasa.dost.gov.ph/tamss/weather/outlook.pdf | Replacement succeeded: actual one-page PDF rendered and OCR transcribed with quality score 94/100; explicit issue time parsed as 27 November 12:00 p.m. PHT; second conditional request returned HTTP 304 and skipped parsing/OCR |
 | https://www.pagasa.dost.gov.ph/marine/gale-warning | Success; page's no-gale-warning text extracted. This particular statement is undated; no boat departure or safe-travel conclusion follows |
-| https://www.philstar.com/rss/headlines | Success; 10 feed entries parsed; sampled underlying article extracted, 2,686 characters with corrected `.article__writeup` selector |
+| https://www.philstar.com/rss/headlines | Success; 10 feed entries parsed; sampled underlying article extracted, 1,612 characters with corrected `.article__writeup` selector |
 | Brave Web Search API | Not connected: API key absent; no authenticated API request was claimed |
 | COMELEC official-issuance adapter | Not configured; disabled. COMELEC root was inaccessible through the separate research browser. No current legal issuance verified |
 | PCG route notices / NAMFREL deployment channels | No verified adapters; disabled. No successful automatic connection claimed |
@@ -24,7 +25,9 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **26 passed, 0 failed**, including no-sign-in, dashboard error, check-log and scheduling regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **29 passed, 0 failed**, including no-sign-in, dashboard error, check-log, scheduling and PDF regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The production build generated all seven API routes plus the dashboard.
+
+The PDF tests cover OCR evidence labeling, Philippine publication-time parsing, missing/expired validity rejection, conditional requests skipping OCR, failed retrieval/OCR remaining failures, non-PDF input rejection, worker timeout termination and blocking the document exception for any other URL. Build tracing was checked for the worker script, PDF library, OCR worker/core and bundled English model. The fixed official URL remains subject to robots, public DNS pinning, HTTPS, a 2 MB download cap and network timeouts. Parsing/rendering/OCR occurs in a disposable memory-limited worker with an 18-second deadline; only one page is accepted.
 
 | Behavior | Evidence / scope |
 |---|---|
@@ -76,11 +79,11 @@ A real manual request through the deployed Check now action completed with five 
 
 The invented next-check estimate was removed for unverified scheduling. Controls now includes Vault names, endpoint instructions and a copyable Cron SQL installer. Display data refreshes every 30 seconds while visible; these reads never trigger collection and do not replace Supabase Cron. Pagination of older log history remains anchored.
 
-New tests prove that an unverified scheduler never acquires a fabricated countdown, overdue times stay in the past, and the protected GET credential check does not start collection. A PostgreSQL test with clearly simulated Cron/Vault/HTTP extensions verifies installer preflight, same-name job updates, bounded HTTP configuration and post-window suppression. It does not prove actual Supabase Cron execution. Actual unattended execution still requires the user to install the job using their project SQL access.
+New tests prove that an unverified scheduler never acquires a fabricated countdown, overdue times stay in the past, and the protected GET credential check does not start collection. A PostgreSQL test with clearly simulated Cron/Vault/HTTP extensions verifies installer preflight, same-name job updates, bounded HTTP configuration and post-window suppression. The user subsequently installed the real Cron/Vault setup; the production database now records completed scheduled runs independently of dashboard activity.
 
 ## Remaining acceptance tests
 
-1. Apply migrations/registry to the isolated Supabase project, configure Vercel, and verify the dashboard opens without sign-in; test intake, review, export, status cards and correct mutation Origin handling in a browser.
-2. Enable the Vault-backed Cron job and monitoring window; observe a 2xx HTTP response, completed scheduled run, successful source checks and corresponding source data in the dashboard. Run `npm.cmd run verify:deployment` and compare its run ID with the dashboard. **Not yet tested.**
+1. Production migrations, registry, Vercel deployment, no-sign-in dashboard API and real collection are verified. Full desktop/mobile browser interaction checks for intake, review, export and status cards remain acceptance work.
+2. Real scheduled runs and persisted results are verified, including the 2:30 a.m. PHT completion above. Continue checking source health independently of scheduler health.
 3. If an internal notification channel is configured, send a clearly labeled test in a separate test project, confirm recipient content and idempotency, then inspect delivery history. **No channel configured; not tested.**
 4. Reprobe from Vercel; local adapter success does not establish production source access or complete news coverage.

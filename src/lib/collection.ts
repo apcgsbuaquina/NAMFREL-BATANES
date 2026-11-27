@@ -3,6 +3,8 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { createHash } from 'node:crypto';
 import { canonicalUrl, permittedGet, safeGet, validateUrl } from './safe-http';
 import type { Source, Item } from './types';
+import {PAGASA_WEEKLY_PDF_URL} from './official-documents';
+import {discoverWeekly} from './pagasa-weekly';
 
 export const normalize=(s:string)=>s.replace(/\s+/g,' ').trim();
 export const fingerprint=(s:string)=>createHash('sha256').update(normalize(s)).digest('hex');
@@ -28,6 +30,7 @@ export function parseFeed(xml:string,source:Source):Item[] {
  }catch{return [];}});
 }
 export async function discover(source:Source,get:typeof permittedGet=permittedGet):Promise<{items:Item[];etag?:string;last_modified?:string;unchanged?:boolean}> {
+ if(source.id==='pagasa-weekly'&&source.url===PAGASA_WEEKLY_PDF_URL)return discoverWeekly(source,get);
  if(source.kind==='brave') {
   if(!process.env.BRAVE_SEARCH_API_KEY) throw new Error('Brave API key not configured; search coverage unavailable');
   const endpoint='https://api.search.brave.com/res/v1/web/search?q='+encodeURIComponent('Batanes (election OR weather OR boat OR NAMFREL)')+'&count=20&freshness=pd';
@@ -45,7 +48,7 @@ export async function discover(source:Source,get:typeof permittedGet=permittedGe
  if(source.kind==='page') {
   if(!source.selector) throw new Error('Explicit advisory selector required');
   let text=extract(r.text,source.selector);if(source.id==='pagasa-weather') text=text.split('Temperature and Relative Humidity Extremes')[0].trim();
-  if(text.length<30) throw new Error('Advisory extraction too short');
+  if(text.length<30) throw new Error(source.id==='pagasa-weekly'?'PAGASA HTML forecast is empty. Update this source to the official weekly PDF URL in sources/registry.json; manual review required until updated.':'Advisory extraction too short');
   const noGale=source.id==='pagasa-gale'&&/no Gale Warning Issued/i.test(text);
   if(/weekly|gale|weather/i.test(source.id)&&!noGale&&!/(?:issued|valid|forecast|warning|outlook).{0,160}\d{1,4}/i.test(text)) throw new Error('No dated advisory text; image/JS content requires manual review');
   const issue=text.match(/Issued at:\s*(\d{1,2}:\d{2}\s*[AP]M),?\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})/i);

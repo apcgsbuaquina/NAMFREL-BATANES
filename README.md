@@ -2,11 +2,11 @@
 
 NAMFREL Incident Report Intake Team application with no sign-in: Next.js App Router + TypeScript, Supabase PostgreSQL, Vercel serverless collection, and Supabase Cron HTTP checks. All displayed times use Asia/Manila (UTC+8); stored times are UTC `timestamptz`.
 
-**Verification status: implemented and tested locally; production deployment and scheduled monitoring have not been verified in this session.** There are no fabricated live incidents. See [actual test results](docs/TEST-RESULTS.md) and [configuration/deployment instructions](docs/DEPLOYMENT.md).
+**Production dashboard and real scheduled collection have been verified at https://namfrel-batanes.vercel.app/.** Source coverage can be degraded independently of scheduler health. There are no fabricated live incidents. See [actual test results](docs/TEST-RESULTS.md) and [configuration/deployment instructions](docs/DEPLOYMENT.md).
 
 ## Run locally
 
-Requires Node.js 22.13+ (tested with Node 24.12). From this directory:
+Requires Node.js 24 (tested with Node 24.12). From this directory:
 
 ```powershell
 npm.cmd ci
@@ -34,6 +34,7 @@ The seed, diagnosis and deployment-verification commands load `.env` if present 
 ## What is included
 
 - Configurable RSS/Atom, advisory-page, listing-page and optional Brave Search API adapters; conditional requests, robots checks, paced requests, timeouts and bounded retries.
+- PAGASA weekly outlook uses its official PDF, with bundled local English OCR when PDF text is unavailable. An isolated worker has an 18-second deadline; dates and recognition quality are checked. Evidence identifies OCR and remains subject to manual review. No AI API key or external OCR service is used.
 - Persistent discovery queue, separate source reports and content versions, canonical-URL matching, content fingerprints, correction history, manually linked corroborating reports and deduplicated alerts.
 - PostgreSQL lease and fencing; configurable window and interval; shutdown gate; final register snapshot on the first post-window call.
 - Responsive dashboard without sign-in: urgency counts, source health, distinct election/deployment/boat/materials status cards, filtered register, advisory watchlist, evidence/history, manual intake/review/linking, check now, pause/resume, CSV and handover summary. A separate Check log lists source requests and report reviews, including unflagged results, limited content, failed requests, unchanged sources and pending full articles.
