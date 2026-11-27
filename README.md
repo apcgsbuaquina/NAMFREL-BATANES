@@ -1,0 +1,48 @@
+# Batanes Election Incident Monitor
+
+Private NAMFREL Incident Report Intake Team application: Next.js App Router + TypeScript, Supabase Auth/PostgreSQL, Vercel serverless collection, and Supabase Cron HTTP checks. All displayed times use Asia/Manila (UTC+8); stored times are UTC `timestamptz`.
+
+**Delivery status: implemented and tested locally; NOT deployed and NOT actively monitoring.** No Vercel login or Supabase credentials were available. There are no fabricated live incidents. See [actual test results](docs/TEST-RESULTS.md) and [configuration/deployment instructions](docs/DEPLOYMENT.md).
+
+## Run locally
+
+Requires Node.js 22.13+ (tested with Node 24.12). From this directory:
+
+```powershell
+npm.cmd ci
+Copy-Item .env.example .env.local
+# Fill .env.local locally; never commit or paste its secrets into chat.
+# Apply both migrations to a separate Supabase project first.
+npm.cmd run seed
+npm.cmd run dev
+```
+
+Open http://localhost:3000. Without Supabase variables the app shows a configuration-required screen. With them it requires an invited, allowlisted team account. Local development does not install a scheduler; Supabase cannot call localhost. Production monitoring runs entirely on hosted services after deployment.
+
+```powershell
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+npm.cmd run probe
+```
+
+`probe` makes actual read-only source requests and writes metadata, without storing articles or incidents, to `artifacts/source-probe.json`. Tests marked SIMULATED use isolated fixtures and an embedded PostgreSQL engine; they never seed the live dashboard.
+
+## What is included
+
+- Configurable RSS/Atom, advisory-page, listing-page and optional Brave Search API adapters; conditional requests, robots checks, paced requests, timeouts and bounded retries.
+- Persistent discovery queue, separate source reports and content versions, canonical-URL matching, content fingerprints, correction history, manually linked corroborating reports and deduplicated alerts.
+- PostgreSQL lease and fencing; configurable window and interval; shutdown gate; final register snapshot on the first post-window call.
+- Responsive private dashboard: urgency counts, source health, distinct election/deployment/boat/materials status cards, filtered register, advisory watchlist, evidence/history, manual intake/review/linking, check now, pause/resume, CSV and handover summary.
+- Dedicated scheduler secret, Supabase Auth team allowlist and RLS; safe outbound HTTP with public DNS validation, pinned connections and redirect revalidation. Manually submitted links are stored and never fetched.
+- Optional internal HTTPS notification webhook with idempotency keys and durable delivery history. No email/social/public publishing or background browser notification integration is claimed.
+
+## Deliberate verification limits
+
+AI is disabled in this version. Rules make provisional classifications only when Batanes or one of its municipalities is mentioned. Locations, incident times, transport routes and legal conclusions remain unknown until a reviewer supplies evidence. Source publication time is never used as incident time. No automatic legal ban dates or official postponement conclusions are generated. Reviewed classifications are preserved when a source changes and are flagged for another review.
+
+No official COMELEC issuance, deployment confirmation, actual boat departure or route restriction has been verified by this application. Status cards begin **Unverified**, are updated separately by team review, and expire. A weather forecast never updates the election schedule card.
+
+Discovery is bounded: current listing/feed windows, a persistent queue, and revisits. Delayed publications are not discarded by publication-time filters. There is no guarantee of discovering material that leaves a listing while the service is offline, full archive pagination, private channels, image-only advisories, or every report lacking Batanes location words. Those are explicit coverage gaps. Four full articles are processed per invocation, with Batanes-related headlines prioritized; relevant headline/feed evidence is saved before full retrieval.
+
+See [operations and security](docs/OPERATIONS.md), [source registry](sources/registry.json), [database migrations](supabase/migrations), [Cron installation](supabase/schedule.sql), and [shutdown](supabase/shutdown.sql).

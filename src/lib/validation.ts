@@ -1,0 +1,12 @@
+import {z} from 'zod';
+import {categories,confidences,statuses,urgencies} from './types';
+import {validateUrl} from './safe-http';
+export const safeUrl=z.string().max(2000).refine(v=>{try{validateUrl(v);return true;}catch{return false;}},'Use a public HTTPS URL without credentials');
+const text=z.string().trim().max(2000), optional=text.nullable();
+const date=z.string().datetime({offset:true}).nullable();
+export const findingSchema=z.object({summary:z.string().trim().min(8).max(500),record_type:z.enum(['Reported incident','Operational advisory or forecast','Unverified lead']),category:z.enum(categories),urgency:z.enum(urgencies),urgency_reason:text.min(8),confidence:z.enum(confidences),status:z.enum(statuses),assertion:z.enum(['attributed','corroborated','disputed','resolved']),location:text.min(3),municipality:optional,barangay:optional,voting_center:optional,precinct:optional,incident_time:date,transport:z.object({route:optional,ports:optional,affected_island_or_municipality:optional,departure_date:optional}),operational_impact:text.min(8),next_step:text.min(8),evidence:text.min(10),classification_state:text.min(3),legal_status:text.min(3),legal_url:safeUrl.nullable(),location_evidence:optional,urgency_evidence:text.min(5),category_evidence:text.min(5)})
+ .superRefine((v,ctx)=>{if((v.municipality||v.barangay||v.voting_center||v.precinct||v.location!=='Batanes — specific location unverified')&&!v.location_evidence) ctx.addIssue({code:'custom',message:'Specific location requires supporting evidence'});
+ if(v.legal_url&&!/(^|\.)comelec\.gov\.ph$/.test(new URL(v.legal_url).hostname))ctx.addIssue({code:'custom',message:'Legal verification requires an official COMELEC issuance URL'});
+ if(!v.legal_url&&!/unverified/i.test(v.legal_status))ctx.addIssue({code:'custom',message:'Without a reviewed issuance, legal classification must be unverified'});});
+export const sourceSchema=z.object({id:z.string().regex(/^[a-z0-9-]{1,60}$/),name:z.string().min(3).max(150),kind:z.enum(['page','listing','feed','brave']),url:safeUrl,selector:z.string().max(200).optional(),linkSelector:z.string().max(200).optional(),articleSelector:z.string().max(200).optional(),allowedHosts:z.array(z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/)).min(1).max(10),enabled:z.boolean(),official:z.boolean(),scope:z.enum(['Batanes','regional']),notes:text})
+ .refine(v=>v.allowedHosts.includes(new URL(v.url).hostname),'Source URL must be on its allowed hosts');

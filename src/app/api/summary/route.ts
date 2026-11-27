@@ -1,0 +1,16 @@
+import {teamUser,failure} from '@/lib/auth';
+import {db,checked} from '@/lib/db';
+import {phTime,urgencies} from '@/lib/types';
+export async function GET(request:Request) {try {await teamUser(request);const c=db();
+ const config=checked(await c.from('monitor_config').select('*').single()).data;
+ const final=checked(await c.from('final_summaries').select('*').eq('window_end',config.ends_at).maybeSingle()).data;
+ let incidents:any[]=[];let sources:any[]=[];let ops:any[]=[];let reports:any[]=[];
+ if(final){incidents=final.snapshot.incidents;sources=final.snapshot.coverage;ops=final.snapshot.operational_status;reports=final.snapshot.source_items??[];}
+ else {for(let offset=0;offset<20000;offset+=1000){const page=checked(await c.from('incidents').select('*').order('id').range(offset,offset+999)).data??[];incidents.push(...page);if(page.length<1000)break;if(offset===19000)throw new Error('Summary safety cap reached');}
+ for(let offset=0;offset<20000;offset+=1000){const page=checked(await c.from('source_items').select('incident_id,canonical_url,publisher,published_at').order('id').range(offset,offset+999)).data??[];reports.push(...page);if(page.length<1000)break;if(offset===19000)throw new Error('Report summary cap reached');}
+ sources=checked(await c.from('sources').select('id,enabled,last_success_at,last_error')).data??[];ops=checked(await c.from('operational_status').select('*')).data??[];}
+ const asOf=new Date(final?.created_at??Date.now());
+ const lines=[`BATANES ELECTION INCIDENT MONITOR — ${final?'FINAL SNAPSHOT':'HANDOVER'}`,`Generated: ${phTime(final?.created_at??new Date().toISOString())}`,`Monitoring end: ${phTime(config.ends_at)} (exclusive midnight boundary)`,`Scheduled check verified: ${phTime(config.scheduled_verified_at)}`,`Last successful collection: ${phTime(final?.snapshot.last_collection_at??config.last_collection_at)}`,
+ `Register: ${incidents.length} findings; ${urgencies.map(u=>`${u}: ${incidents.filter(i=>i.data.urgency===u).length}`).join(', ')}`,'','OPERATIONAL STATUS (separate scopes)',...ops.map(o=>`${o.kind}: ${o.valid_until&&new Date(o.valid_until)>asOf ? o.statement:'Unverified / evidence expired'} | verified ${phTime(o.verified_at)} | ${o.evidence_url??'No evidence link'}`),'','COVERAGE',...sources.map(s=>`${s.id}: ${!s.enabled?'disabled / coverage gap':s.last_error?'failed: '+s.last_error:s.last_success_at?'last success '+phTime(s.last_success_at):'not yet tested in this deployment'}`),'Local authorities, disaster offices, operators, Facebook and private messages require manual intake unless an authorized adapter is added. Search is unavailable unless configured.','AI disabled; rule classifications require review. No legal classification is verified without a reviewed current COMELEC issuance.','','ACCUMULATED REGISTER',...incidents.map(i=>`${i.id} | ${i.data.urgency} | ${i.data.confidence} | ${i.data.status}\n${i.data.summary}\n${i.data.location} | incident time: ${phTime(i.data.incident_time)}\nImpact: ${i.data.operational_impact}\nNext step: ${i.data.next_step}\nEvidence: ${i.data.evidence}\nSources: ${reports.filter(s=>s.incident_id===i.id).map(s=>s.publisher+': '+s.canonical_url+' (published '+phTime(s.published_at)+')').join(' | ')}`)];
+ return new Response(lines.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8'}});
+ }catch(e){return failure(e);}}

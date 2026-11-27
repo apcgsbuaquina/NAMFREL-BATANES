@@ -1,0 +1,149 @@
+[
+  {
+    "id": "pna-national",
+    "name": "PNA national news listing",
+    "kind": "listing",
+    "url": "https://www.pna.gov.ph/news/national",
+    "linkSelector": "a[href*='/article/']",
+    "articleSelector": ".article-content-protected",
+    "allowedHosts": [
+      "www.pna.gov.ph",
+      "pna.gov.ph"
+    ],
+    "enabled": true,
+    "official": false,
+    "scope": "regional",
+    "notes": "Verified discovery path from PNA navigation. Government news is attributed reporting; current listing plus durable revisit queue, no guaranteed full archive."
+  },
+  {
+    "id": "pna-provincial",
+    "name": "PNA provincial news listing",
+    "kind": "listing",
+    "url": "https://www.pna.gov.ph/news/provincial",
+    "linkSelector": "a[href*='/article/']",
+    "articleSelector": ".article-content-protected",
+    "allowedHosts": [
+      "www.pna.gov.ph",
+      "pna.gov.ph"
+    ],
+    "enabled": true,
+    "official": false,
+    "scope": "regional",
+    "notes": "Verified discovery path from PNA navigation. Government news is attributed reporting; current listing plus durable revisit queue, no guaranteed full archive."
+  },
+  {
+    "id": "pagasa-weather",
+    "name": "PAGASA daily weather",
+    "kind": "page",
+    "url": "https://www.pagasa.dost.gov.ph/weather",
+    "selector": ".article-content",
+    "allowedHosts": [
+      "www.pagasa.dost.gov.ph",
+      "pagasa.dost.gov.ph"
+    ],
+    "enabled": true,
+    "official": true,
+    "scope": "regional",
+    "notes": "HTML advisory body; verified selector excludes page navigation. Publication from explicit PAGASA issue time."
+  },
+  {
+    "id": "pagasa-weekly",
+    "name": "PAGASA weekly outlook",
+    "kind": "page",
+    "url": "https://www.pagasa.dost.gov.ph/weather/weather-outlook-weekly",
+    "selector": ".article-content",
+    "allowedHosts": [
+      "www.pagasa.dost.gov.ph",
+      "pagasa.dost.gov.ph"
+    ],
+    "enabled": true,
+    "official": true,
+    "scope": "regional",
+    "notes": "HTML advisory body; verified selector excludes page navigation. Publication from explicit PAGASA issue time."
+  },
+  {
+    "id": "pagasa-gale",
+    "name": "PAGASA gale warning",
+    "kind": "page",
+    "url": "https://www.pagasa.dost.gov.ph/marine/gale-warning",
+    "selector": ".article-content",
+    "allowedHosts": [
+      "www.pagasa.dost.gov.ph",
+      "pagasa.dost.gov.ph"
+    ],
+    "enabled": true,
+    "official": true,
+    "scope": "regional",
+    "notes": "Undated no-warning text may be collected; does not verify boat departures."
+  },
+  {
+    "id": "philstar-headlines",
+    "name": "Philstar headline RSS",
+    "kind": "feed",
+    "url": "https://www.philstar.com/rss/headlines",
+    "articleSelector": ".article__writeup",
+    "allowedHosts": [
+      "www.philstar.com",
+      "philstar.com"
+    ],
+    "enabled": true,
+    "official": false,
+    "scope": "regional",
+    "notes": "Verified RSS endpoint; article writeup selector excludes navigation/related stories. Inaccessible content stays headline/snippet only."
+  },
+  {
+    "id": "brave-search",
+    "name": "Brave Web Search API",
+    "kind": "brave",
+    "url": "https://api.search.brave.com/res/v1/web/search",
+    "allowedHosts": [
+      "api.search.brave.com"
+    ],
+    "enabled": false,
+    "official": false,
+    "scope": "regional",
+    "notes": "Requires BRAVE_SEARCH_API_KEY and explicit enabling. One request per check; snippet-only, no arbitrary page fetches."
+  },
+  {
+    "id": "comelec",
+    "name": "COMELEC official issuances",
+    "kind": "listing",
+    "url": "https://comelec.gov.ph/",
+    "allowedHosts": [
+      "comelec.gov.ph",
+      "www.comelec.gov.ph"
+    ],
+    "enabled": false,
+    "official": true,
+    "scope": "Batanes",
+    "notes": "No verified adapter/issuance path. Manual verification needed; do not infer legal ban dates."
+  },
+  {
+    "id": "pcg",
+    "name": "Philippine Coast Guard",
+    "kind": "listing",
+    "url": "https://coastguard.gov.ph/",
+    "allowedHosts": [
+      "coastguard.gov.ph",
+      "www.coastguard.gov.ph"
+    ],
+    "enabled": false,
+    "official": true,
+    "scope": "regional",
+    "notes": "No verified Batanes route notice adapter. Boat departures and port restrictions remain unverified."
+  },
+  {
+    "id": "namfrel",
+    "name": "NAMFREL public channels",
+    "kind": "listing",
+    "url": "https://namfrel.org.ph/",
+    "allowedHosts": [
+      "namfrel.org.ph",
+      "www.namfrel.org.ph"
+    ],
+    "enabled": false,
+    "official": true,
+    "scope": "regional",
+    "notes": "No verified deployment integration. Public news does not establish team deployment; Facebook/private messages are manual only."
+  }
+]

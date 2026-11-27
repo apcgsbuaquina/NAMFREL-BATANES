@@ -1,0 +1,3 @@
+/* Operational dates, classifications and controls stay readable at normal zoom. */
+.check-times{font-size:.875rem}.filters input,.filters select{font-size:.875rem}.badge{font-size:.8rem}table{font-size:.875rem}th{font-size:.8rem}.op-card p{font-size:.875rem}.op-card a{font-size:.875rem}.small,small{font-size:.8rem}.log-line{font-size:.875rem}
+@media(max-width:760px){.check-times{font-size:.8rem}.op-card p{font-size:.875rem}nav button{font-size:.875rem}}

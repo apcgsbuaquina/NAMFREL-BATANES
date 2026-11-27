@@ -1,0 +1,60 @@
+# Intake team operations
+
+## Five-minute check lifecycle
+
+Supabase Cron HTTP POST → Vercel secret authentication → SQL enabled/window/due check → database lease → source discovery/extraction → persist URLs and provisional evidence → drain bounded article queue → transactional versions/findings/history/alerts → optional internal webhook → persist run outcome and release lease.
+
+Every successful source has its own timestamp; one failure does not erase other successful collections. An interrupted invocation's lease expires after 110 seconds. A later invocation marks it abandoned and takes a new lease. Source/incident ingestion checks the lease token, expiry, enabled flag and end boundary under a row lock, so an expired collector cannot write over the new owner. Source-check logs are diagnostic and may finish after a pause; pause prevents subsequent incident ingestion. Existing queued notifications may still complete an in-flight delivery. For immediate full shutdown, disable the job and remove the webhook configuration as well as pausing.
+
+Due time is based on last start, preventing duplicate scheduler ticks from doing repeated work. The scheduler's HTTP body contains no keys; the dedicated secret is an Authorization header. Manual Check now uses team authentication and the same lock/window gate; it bypasses only the due interval. No dashboard timer performs collection. Session refresh and data display do not keep the monitor alive.
+
+## Reading the dashboard
+
+- **Paused:** database configuration disabled. **Ended:** exclusive end boundary passed. **Awaiting scheduled verification:** enabled but no real scheduled collection has completed. **Enabled:** scheduled collection verified and recent. **Degraded:** scheduled operation verified but active-source errors, stale checks, or a degraded last run exist. Disabled priority sources remain explicit coverage gaps even when working sources are healthy.
+- Last collection means at least one discovery/advisory request succeeded (including conditional 304), not that an incident occurred or every underlying article was retrieved.
+- Official election schedule, NAMFREL deployment, boat travel and materials/results transport are separate manually verified scopes. Each needs a source URL, supporting evidence and expiry. An undated/no-gale page does not establish safe passage or an actual boat departure.
+- Automated rule classifications are provisional unverified leads or advisories. A credible allegation remains an allegation. High urgency never raises confidence. Only manual review can set confirmed confidence, specific locations, incident times, resolved/debunked status or verified legal context.
+- Incident time remains unknown unless supported. Publication and discovery times are separate. A republished older incident requires correcting its incident time and linking evidence to its existing incident; it must not be described as a newly occurring event based on discovery alone.
+
+## Review workflow
+
+1. Inspect evidence links and access limitation. Headline/snippet-only findings require reading the publisher through authorized normal access. Do not bypass access restrictions. Suspected phishing categories display defanged URLs; do not open those links, test accounts or obtain leaked data.
+2. Edit the structured finding fields in incident detail. Enter source-supported municipality/barangay/voting center/precinct only with `location_evidence`; leave unknowns null and use `Batanes — specific location unverified`. Transport fields retain route, ports, affected island/municipality and departure date independently.
+3. Set urgency, a short reason, confidence, assertion status, record type, operational impact, next verification step and supporting evidence. Supported legal context must cite a current official COMELEC issuance. Without that, keep `legal_status` explicitly unverified and `legal_url=null`. The software validates structure/domain, but a human must check applicability, currentness and ban periods. No statute lookup is treated as proof of guilt.
+4. Supply a correction reason. The previous and new values are recorded. A subsequent source version preserves reviewed conclusions and marks the incident for re-review. Source retrieval verification time and manual finding verification time are distinct.
+5. To corroborate reports, use “Link another report” with the exact source item UUID from another detail. Confirm that it is the same event with evidence; shared words/locations alone do not justify merging. A source-only old record is resolved as manually consolidated when its last source is moved; historical alerts/history are retained.
+6. Use manual intake for reports received outside the registry. Provide publisher/received channel, publication time if known and necessary evidence. Links are validated syntactically and stored without requests. URL-less reports retain a synthetic internal source identifier plus publisher and versioned evidence. Do not enter passwords, OTPs, unnecessary personal names or leaked records.
+
+The JSON editor exposes all required fields so reviewers can preserve unknowns precisely. Its two quick selectors help set urgency/category. Summary/evidence are required when manually submitting. The dashboard never seeds example incidents. Tests use an isolated temporary PostgreSQL directory and fixture domains only.
+
+## Handover and final register
+
+CSV export includes publisher publication times separately from incident time and guards spreadsheet formula injection. The server pages through records, with a 20,000-record cap that fails visibly rather than silently truncating. Supabase's default 1,000-row API limit may further limit individual dashboard sections; CSV/handover paginate.
+
+Copy handover includes urgency totals, separate operational states, evidence, sources, next actions and coverage failures. The first authenticated scheduler call at or after the end saves an immutable `final_summaries` snapshot of incidents, source reports, operational statuses and source coverage; repeated calls do not duplicate it. The Controls tab then copies that final snapshot. Corrections after the snapshot are retained in the live register but do not rewrite the historical snapshot. If the scheduler was disabled before the end, resume its job for one authenticated post-window call or use the authorized endpoint to finalize; no collection occurs after the end.
+
+## Troubleshooting
+
+| Symptom | Check / remedy |
+|---|---|
+| Configuration screen | Required public variables absent at build time; set and rebuild |
+| Sign-in works, API says not in team | Add the invited Auth UUID to `team_members` in this isolated project |
+| Writes return origin error | `APP_ORIGIN` must exactly match current production origin; preview deployments need their own correct environment |
+| 401 scheduler response | Vault secret must exactly equal Vercel secret, at least 32 characters; inspect whether response is application JSON or platform protection HTML |
+| Cron says succeeded, no run | Inspect `net._http_response`, not just SQL scheduling result; check endpoint URL, DNS, protection and Vercel logs |
+| `skip: paused`, `before start`, `not due`, `ended`, `locked` | Expected gate; inspect config/last run/lease rather than repeatedly calling |
+| Stuck running | Lease auto-expires. Next eligible check reclaims it. Investigate duration/DB/network rather than manually stealing active locks |
+| Source HTTP error, robots unavailable, no selector | Listed as a coverage gap. Test adapter, follow access policy, update narrow selector only after inspection; use manual intake meanwhile |
+| Listing works but no incidents | Many reports are unrelated. Review source register/queue and provisional relevance filter; no incident is fabricated to fill the register |
+| Old or missed articles | Persistent queue revisits survive restarts; feeds/listings have limited windows. Add supported search/API or manual source evidence for reports outside them |
+| No external alert | Channel must be configured; only HIGH/CRITICAL eligible. Inspect history, receiver acknowledgement and queued/uncertain/sending state |
+| Article timeout/source retry | Six-second HTTP timeout, one retry; future checks retry via durable queue. 403/429 are not aggressively retried; next invocation waits normal interval |
+| No final snapshot | Leave Cron installed until one post-window request completes. Endpoint still enforces end and will only finalize |
+
+No article/feed content is executable instructions. HTML is parsed as text; no retrieved scripts run, and no AI tool is asked to follow source instructions. User-facing content uses React text escaping. Do not add broad arbitrary URL fetching to manual intake.
+
+## Shutdown and retention
+
+Pause in Controls, then apply `supabase/shutdown.sql` to unschedule `batanes-monitor`. Confirm `cron.job` no longer contains it. Revoke/rotate the dedicated secret in Vercel and Vault if retiring; remove the webhook/token. Do not delete the incident register to stop monitoring. Export the handover/final register and arrange retention/access with the team.
+
+For longer operation, set a team-approved retention policy, archive necessary version/history records, monitor Supabase size/egress and Vercel runtime, and review enabled sources/credentials. No automatic deletion of evidence is implemented. For revoking a user, remove their `team_members` row and revoke their Supabase sessions; API membership is checked on every request.

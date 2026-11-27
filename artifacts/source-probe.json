@@ -1,0 +1,85 @@
+{
+  "testedAt": "2026-11-27T09:54:33.311Z",
+  "test": "Actual application adapter requests; no fabricated data",
+  "results": [
+    {
+      "id": "pna-national",
+      "url": "https://www.pna.gov.ph/news/national",
+      "articleUrl": "https://www.pna.gov.ph/article/senate-restores-amlc-p335-m-budget-for-2027",
+      "started": "2026-11-27T09:54:22.800Z",
+      "status": "success",
+      "items": 20,
+      "detail": "Underlying article extracted (3128 characters)"
+    },
+    {
+      "id": "pna-provincial",
+      "url": "https://www.pna.gov.ph/news/provincial",
+      "articleUrl": "https://www.pna.gov.ph/article/gsis-launches-eco-friendly-mobility-loan-for-tacloban-pensioners",
+      "started": "2026-11-27T09:54:24.959Z",
+      "status": "success",
+      "items": 20,
+      "detail": "Underlying article extracted (3418 characters)"
+    },
+    {
+      "id": "pagasa-weather",
+      "url": "https://www.pagasa.dost.gov.ph/weather",
+      "started": "2026-11-27T09:54:26.939Z",
+      "status": "success",
+      "items": 1,
+      "detail": ""
+    },
+    {
+      "id": "pagasa-weekly",
+      "url": "https://www.pagasa.dost.gov.ph/weather/weather-outlook-weekly",
+      "started": "2026-11-27T09:54:28.527Z",
+      "status": "success",
+      "items": 1,
+      "detail": ""
+    },
+    {
+      "id": "pagasa-gale",
+      "url": "https://www.pagasa.dost.gov.ph/marine/gale-warning",
+      "started": "2026-11-27T09:54:29.379Z",
+      "status": "success",
+      "items": 1,
+      "detail": ""
+    },
+    {
+      "id": "philstar-headlines",
+      "url": "https://www.philstar.com/rss/headlines",
+      "articleUrl": "https://www.philstar.com/headlines/2026/11/27/2573060/vp-sara-duterte-we-will-accept-whatever-impeachment-verdict",
+      "started": "2026-11-27T09:54:30.350Z",
+      "status": "success",
+      "items": 10,
+      "detail": "Underlying article extracted (2686 characters)"
+    },
+    {
+      "id": "brave-search",
+      "url": "https://api.search.brave.com/res/v1/web/search",
+      "started": "2026-11-27T09:54:33.310Z",
+      "status": "failed",
+      "detail": "Brave API key not configured; search coverage unavailable"
+    },
+    {
+      "id": "comelec",
+      "url": "https://comelec.gov.ph/",
+      "started": "2026-11-27T09:54:33.310Z",
+      "status": "not configured",
+      "detail": "No verified adapter/issuance path. Manual verification needed; do not infer legal ban dates."
+    },
+    {
+      "id": "pcg",
+      "url": "https://coastguard.gov.ph/",
+      "started": "2026-11-27T09:54:33.310Z",
+      "status": "not configured",
+      "detail": "No verified Batanes route notice adapter. Boat departures and port restrictions remain unverified."
+    },
+    {
+      "id": "namfrel",
+      "url": "https://namfrel.org.ph/",
+      "started": "2026-11-27T09:54:33.310Z",
+      "status": "not configured",
+      "detail": "No verified deployment integration. Public news does not establish team deployment; Facebook/private messages are manual only."
+    }
+  ]
+}
