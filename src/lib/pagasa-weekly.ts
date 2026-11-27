@@ -16,7 +16,7 @@ export function readWeeklyPdf(bytes:Uint8Array,timeout=18000):Promise<BulletinTe
   let settled=false;
   const finish=(error?:Error,value?:BulletinText)=>{if(settled)return;settled=true;clearTimeout(timer);void worker.terminate();if(error)reject(error);else resolve(value!);};
   const timer=setTimeout(()=>finish(new Error('PAGASA PDF processing timed out; manual review required')),timeout);
-  worker.once('message',message=>{const parsed=resultSchema.safeParse(message);finish(parsed.success?undefined:new Error('PAGASA PDF text unavailable; manual review required'),parsed.success?parsed.data:undefined);});
+  worker.once('message',message=>{const parsed=resultSchema.safeParse(message);const diagnostic=z.object({error:z.string().max(200)}).safeParse(message);finish(parsed.success?undefined:new Error(diagnostic.success?diagnostic.data.error:'PAGASA PDF text unavailable; manual review required'),parsed.success?parsed.data:undefined);});
   worker.once('error',()=>finish(new Error('PAGASA PDF reader failed; manual review required')));
   worker.once('exit',()=>{if(!settled)finish(new Error('PAGASA PDF reader exited without usable text'));});
  });
