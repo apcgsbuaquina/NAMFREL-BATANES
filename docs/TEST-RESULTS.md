@@ -52,7 +52,7 @@ Database test limitations: PGlite runs PostgreSQL in WebAssembly; Supabase Auth 
 
 Before the no-sign-in update, the built application ran at localhost:3000. `/` returned 200 with the configuration-required screen and “Monitoring is not active.” `/api/monitor` POST returned 401 without secret; dashboard, CSV and handover APIs returned 401 without login; mutation API returned 403 without a matching Origin. No keys were configured for those original smoke tests and no production data was written. The dashboard/CSV/handover login requirement in that original version has now been removed; the new server-rendering and simulated route tests above cover the current access behavior.
 
-Visual browser QA could not be performed: the computer-use browser host returned unavailable. Responsive CSS and modal keyboard/focus behavior are implemented, but desktop/mobile visual checks and authenticated form interaction remain deployment acceptance checks.
+Visual browser QA could not be completed for the NAMFREL theme update: the browser connection was unavailable and native Chrome capture failed because the selected window was minimized. The updated navigation, title and no-sign-in rendering passed automated checks, and the production build passed. Desktop/mobile visual checks remain a deployment acceptance check.
 
 ## Remaining acceptance tests
 

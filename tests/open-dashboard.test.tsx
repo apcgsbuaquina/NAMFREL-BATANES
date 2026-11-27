@@ -8,7 +8,7 @@ import {classify} from '../src/lib/classify';
 
 test('dashboard renders immediately without login fields or an auth session',()=>{
  const html=renderToStaticMarkup(<Dashboard configured={true}/>);
- assert.match(html,/Open dashboard/);assert.match(html,/Connecting to your incident register/);
+ assert.match(html,/Dashboard navigation/);assert.match(html,/Connecting to your incident register/);
  assert.doesNotMatch(html,/Sign in|Sign out|type="password"|type="email"/);
 });
 
