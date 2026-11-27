@@ -7,12 +7,16 @@ import {PGlite} from '@electric-sql/pglite';
 import {classify} from '../src/lib/classify';
 import {fingerprint} from '../src/lib/collection';
 import type {Item} from '../src/lib/types';
+import {dashboardQueries} from '../src/lib/dashboard-data';
 
 test('PostgreSQL engine integration: persistence, RLS, lease fencing, versions, corrections and end enforcement (isolated fixtures)',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'batanes-db-test-'));let p=new PGlite(dir);
  try {
  await p.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
  for(const name of ['001_monitor.sql','002_manual_audit.sql']){const sql=await readFile('supabase/migrations/'+name,'utf8');await p.exec(sql.replace('create extension if not exists pgcrypto;',''));}
+ // Exercise every dashboard table/sort combination against actual PostgreSQL columns.
+ // This catches the operational_status.id regression that permissive HTTP mocks missed.
+ for(const {table,order,limit} of dashboardQueries) await p.query(`select * from public."${table}" order by "${order}" desc limit ${limit}`);
  const scalar=async(sql:string,args:unknown[]=[])=>Object.values((await p.query<any>(sql,args)).rows[0])[0] as any;
  await p.exec(`update monitor_config set enabled=true,starts_at=now()-interval '1 hour',ends_at=now()+interval '1 day';insert into sources(id,config,enabled)values('fixture','{}',true);`);
  const token=(await scalar('select begin_monitor(false)')).token;assert.ok(token);

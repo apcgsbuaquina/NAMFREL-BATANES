@@ -24,7 +24,10 @@ npm.cmd run typecheck
 npm.cmd test
 npm.cmd run build
 npm.cmd run probe
+npm.cmd run diagnose
 ```
+
+The seed, diagnosis and deployment-verification commands load `.env` if present and then `.env.local` if present; `.env.local` takes precedence. `diagnose` checks the configured database tables and sort columns without printing keys or incident data.
 
 `probe` makes actual read-only source requests and writes metadata, without storing articles or incidents, to `artifacts/source-probe.json`. Tests marked SIMULATED use isolated fixtures and an embedded PostgreSQL engine; they never seed the live dashboard.
 

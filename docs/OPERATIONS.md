@@ -43,6 +43,7 @@ Copy handover includes urgency totals, separate operational states, evidence, so
 |---|---|
 | Configuration screen | Supabase project URL or server secret key absent at build time; set and rebuild |
 | Sign-in screen still appears | Verify the latest no-sign-in commit is deployed. If it is a Vercel-branded login, that is separate platform deployment protection |
+| Unable to load incident register / schema error | Run `npm.cmd run diagnose`; it reports safe database error codes and checks the same queries as the dashboard. PostgreSQL 42703 means a requested column does not exist; deploy the latest app and verify migration compatibility |
 | Writes return origin error | `APP_ORIGIN` must exactly match current production origin; preview deployments need their own correct environment |
 | 401 scheduler response | Vault secret must exactly equal Vercel secret, at least 32 characters; inspect whether response is application JSON or platform protection HTML |
 | Cron says succeeded, no run | Inspect `net._http_response`, not just SQL scheduling result; check endpoint URL, DNS, protection and Vercel logs |

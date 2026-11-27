@@ -1,7 +1,7 @@
 import {test,mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
-import Dashboard from '../src/components/dashboard';
+import Dashboard,{ConnectionPanel} from '../src/components/dashboard';
 import {GET} from '../src/app/api/dashboard/route';
 import {POST} from '../src/app/api/actions/route';
 import {classify} from '../src/lib/classify';
@@ -12,11 +12,36 @@ test('dashboard renders immediately without login fields or an auth session',()=
  assert.doesNotMatch(html,/Sign in|Sign out|type="password"|type="email"/);
 });
 
+test('failed data load shows an inline error and retry instead of staying in the connecting state',()=>{
+ const html=renderToStaticMarkup(<ConnectionPanel loading={false} error="The database setup does not match this deployment." onRetry={()=>{}}/>);
+ assert.match(html,/Unable to load the incident register/);assert.match(html,/role="alert"/);assert.match(html,/The database setup does not match/);assert.match(html,/Retry connection/);assert.doesNotMatch(html,/Connecting to your incident register|disabled/);
+});
+
+test('dashboard schema errors are actionable and never expose upstream messages or keys (simulated transport)',async()=>{
+ const beforeUrl=process.env.NEXT_PUBLIC_SUPABASE_URL,beforeKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ process.env.NEXT_PUBLIC_SUPABASE_URL='https://example.org';process.env.SUPABASE_SERVICE_ROLE_KEY='SIMULATED_SERVER_KEY';
+ const log=mock.method(console,'error',()=>{});
+ const transport=mock.method(globalThis,'fetch',async(input:RequestInfo|URL)=>{
+  const url=String(input);if(url.includes('/operational_status?'))return Response.json({code:'42703',message:'SIMULATED_SERVER_KEY upstream private message'},{status:400});
+  return Response.json(url.includes('/monitor_config?')?[{id:true}]:[]);
+ });
+ try {const response=await GET(new Request('https://example.org/api/dashboard'));assert.equal(response.status,503);const body=await response.text();assert.match(body,/database setup does not match/);assert.match(body,/42703/);assert.doesNotMatch(body,/SIMULATED_SERVER_KEY|upstream private message/);}
+ finally {transport.mock.restore();log.mock.restore();if(beforeUrl===undefined)delete process.env.NEXT_PUBLIC_SUPABASE_URL;else process.env.NEXT_PUBLIC_SUPABASE_URL=beforeUrl;if(beforeKey===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=beforeKey;}
+});
+
+test('missing monitoring settings report incomplete initialization instead of returning a broken dashboard (simulated transport)',async()=>{
+ const beforeUrl=process.env.NEXT_PUBLIC_SUPABASE_URL,beforeKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ process.env.NEXT_PUBLIC_SUPABASE_URL='https://example.org';process.env.SUPABASE_SERVICE_ROLE_KEY='SIMULATED_SERVER_KEY';
+ const log=mock.method(console,'error',()=>{}),transport=mock.method(globalThis,'fetch',async()=>Response.json([]));
+ try {const response=await GET(new Request('https://example.org/api/dashboard'));assert.equal(response.status,503);const body=await response.json();assert.equal(body.code,'MONITOR_CONFIG_MISSING');assert.match(body.error,/not been initialized/);}
+ finally {transport.mock.restore();log.mock.restore();if(beforeUrl===undefined)delete process.env.NEXT_PUBLIC_SUPABASE_URL;else process.env.NEXT_PUBLIC_SUPABASE_URL=beforeUrl;if(beforeKey===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=beforeKey;}
+});
+
 test('public dashboard API reads through the server without exposing its credential (simulated Supabase transport)',async()=>{
  const beforeUrl=process.env.NEXT_PUBLIC_SUPABASE_URL,beforeKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://example.org';process.env.SUPABASE_SERVICE_ROLE_KEY='SIMULATED_SERVER_KEY';
  const requests:string[]=[];
- const transport=mock.method(globalThis,'fetch',async(input:RequestInfo|URL)=>{requests.push(String(input));return Response.json([]);});
+ const transport=mock.method(globalThis,'fetch',async(input:RequestInfo|URL)=>{requests.push(String(input));return Response.json(String(input).includes('/monitor_config?')?[{id:true,enabled:false}]:[]);});
  try {
   const response=await GET(new Request('https://example.org/api/dashboard'));
   assert.equal(response.status,200);const body=await response.text();assert.doesNotMatch(body,/SIMULATED_SERVER_KEY/);assert.deepEqual(JSON.parse(body).incidents,[]);

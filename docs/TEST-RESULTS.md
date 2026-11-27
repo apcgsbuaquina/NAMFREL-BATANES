@@ -1,6 +1,6 @@
 # Verification results — 27 November 2026
 
-**No production monitoring is active.** No deployed endpoint, production Supabase project, scheduled production run or external alert delivery was available to verify. The latest successful actual source probe completed at **5:54 p.m. PHT on 27 November 2026** (exact UTC timestamps are in the JSON artifact). This is a source-adapter check, not a scheduled monitoring run.
+**Monitoring is paused.** The configured Supabase project has now been verified with real read requests, and the previously empty source registry has been initialized with 10 configured source entries. No successful scheduled production invocation or external alert delivery has been verified. The latest successful actual source probe completed at **5:54 p.m. PHT on 27 November 2026** (exact UTC timestamps are in the JSON artifact). This is a source-adapter check, not a scheduled monitoring run.
 
 ## Actual live-source adapter tests
 
@@ -24,7 +24,7 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **14 passed, 0 failed**, including the no-sign-in update. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **17 passed, 0 failed**, including no-sign-in and dashboard error regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The final production build generated all seven API routes plus the dashboard.
 
 | Behavior | Evidence / scope |
 |---|---|
@@ -53,6 +53,14 @@ Database test limitations: PGlite runs PostgreSQL in WebAssembly; Supabase Auth 
 Before the no-sign-in update, the built application ran at localhost:3000. `/` returned 200 with the configuration-required screen and “Monitoring is not active.” `/api/monitor` POST returned 401 without secret; dashboard, CSV and handover APIs returned 401 without login; mutation API returned 403 without a matching Origin. No keys were configured for those original smoke tests and no production data was written. The dashboard/CSV/handover login requirement in that original version has now been removed; the new server-rendering and simulated route tests above cover the current access behavior.
 
 Visual browser QA could not be completed for the NAMFREL theme update: the browser connection was unavailable and native Chrome capture failed because the selected window was minimized. The updated navigation, title and no-sign-in rendering passed automated checks, and the production build passed. Desktop/mobile visual checks remain a deployment acceptance check.
+
+## Dashboard connection failure investigation
+
+The screenshot's generic failure was reproduced against the configured Supabase database. All ten required tables were accessible with the configured server key. The operational-status query alone failed with PostgreSQL code `42703`: `column operational_status.id does not exist`. The table's key is `kind`; the dashboard's generic fallback sort incorrectly chose `id`, and one rejected query caused the entire parallel data load to fail.
+
+The corrected handler sorts operational status by `kind`. A real call of that handler against the configured project returned HTTP 200, the initialized monitoring settings and four operational cards. Monitoring was confirmed disabled. Source configuration was then seeded; no incidents were fabricated and monitoring was not enabled.
+
+A PostgreSQL integration check now executes every dashboard table/sort combination against the actual migration schema. Additional tests cover missing settings, sanitized schema-error responses, and the error panel leaving the connecting state with a retry action. API errors now retain safe error codes and static operation names for diagnosis without logging credentials or rows. A read-only `npm.cmd run diagnose` command checks the same queries and supports both `.env` and `.env.local`.
 
 ## Remaining acceptance tests
 
