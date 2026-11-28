@@ -4,10 +4,10 @@ The current production dashboard is https://namfrel-batanes.vercel.app/ and real
 
 ## 1. Supabase database (no account sign-in)
 
-1. In your own Supabase account create/select the isolated project. Apply `supabase/migrations/001_monitor.sql`, then `002_manual_audit.sql`, once each through its SQL editor, or use Supabase CLI migrations with a linked new project. These are initial schema migrations, not scripts to repeatedly run on an existing database.
+1. In your own Supabase account create/select the isolated project. Apply `supabase/migrations/001_monitor.sql`, then `002_manual_audit.sql`, then `003_scheduler_slots.sql` through its SQL editor, or use Supabase CLI migrations with a linked new project. Do not repeatedly run the initial migrations on an existing database. Existing installations with 001 and 002 need only 003 for the timing repair.
 2. The dashboard opens without sign-in. Supabase Auth invitations, passwords, site/recovery URLs and team membership are no longer required. Anyone who can reach the deployment URL can view reports and use its controls. Edits are recorded as `anonymous-dashboard`; the app does not claim to identify the individual editor.
 3. Keep both existing database migrations. Their RLS policies still deny direct anonymous database reads/writes. The server routes intentionally expose dashboard access using a server-only database credential. No anon table grants or public privileged RPC permissions are added. Existing Auth/team tables may remain unused; do not drop them or weaken RLS.
-4. Copy `.env.example` to `.env.local`, fill the project URL and server secret key, then run `npm.cmd run seed`. Re-seeding replaces registry config/enabled flags but preserves collection state. Monitoring defaults to paused. Existing projects with both migrations already applied need no new migration for this access change.
+4. Copy `.env.example` to `.env.local`, fill the project URL and server secret key, then run `npm.cmd run seed`. Re-seeding replaces registry config/enabled flags but preserves collection state. Monitoring defaults to paused. The no-sign-in access change needs no migration; the scheduler timing repair requires 003 as described above.
 
 ## 2. Environment variables
 

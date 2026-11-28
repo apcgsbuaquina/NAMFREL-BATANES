@@ -15,6 +15,11 @@ test('PostgreSQL engine integration: persistence, RLS, lease fencing, versions, 
  try {
  await p.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
  for(const name of ['001_monitor.sql','002_manual_audit.sql']){const sql=await readFile('supabase/migrations/'+name,'utf8');await p.exec(sql.replace('create extension if not exists pgcrypto;',''));}
+ const timingSql=await readFile('supabase/migrations/003_scheduler_slots.sql','utf8');
+ assert.equal((await readFile('public/scheduler-timing-fix.sql','utf8')).trim(),timingSql.trim(),'dashboard repair download must match the tested migration');
+ await p.exec("insert into runs(id,trigger_kind,started_at,finished_at,status) values(gen_random_uuid(),'scheduled',now()-interval '2 hours',now()-interval '119 minutes','completed'),(gen_random_uuid(),'manual',now()-interval '1 hour',now()-interval '59 minutes','completed')");
+ await p.exec(timingSql);await p.exec(timingSql);
+ assert.equal((await p.query<any>("select last_scheduled_started_at=(select max(started_at) from runs where trigger_kind='scheduled') as correct from monitor_config")).rows[0].correct,true,'repeatable migration backfills from real scheduled history, not manual history');
  // Exercise every dashboard table/sort combination against actual PostgreSQL columns.
  // This catches the operational_status.id regression that permissive HTTP mocks missed.
  for(const {table,order,limit} of dashboardQueries) await p.query(`select * from public."${table}" order by "${order}" desc limit ${limit}`);
@@ -50,6 +55,20 @@ test('PostgreSQL engine integration: persistence, RLS, lease fencing, versions, 
  assert.equal(await scalar('select finish_monitor($1,1,1,null)',[token]),true);
  assert.ok(await scalar('select scheduled_verified_at from monitor_config'));
  assert.equal((await scalar('select begin_monitor(false)')).skip,'not due');
+ // Freeze SQL time and reproduce late arrival in the preceding slot. A full
+ // elapsed-interval gate skipped this; each new UTC slot must still be admitted.
+ await p.exec('begin');
+ for(const minutes of [1,5,7,60]){
+  await p.query(`update monitor_config set interval_minutes=$1,last_started_at=now(),last_scheduled_started_at=date_bin(make_interval(mins=>$1),now(),'1970-01-01'::timestamptz)-interval '1 microsecond'`,[minutes]);
+  const scheduled=(await scalar('select begin_monitor(false)')).token;assert.ok(scheduled,`new ${minutes}-minute slot must run despite arrival jitter`);
+  await p.query('select finish_monitor($1,1,0,null)',[scheduled]);
+  assert.equal((await scalar('select begin_monitor(false)')).skip,'not due','completed duplicate in the same slot is suppressed');
+  const cadence=await scalar('select last_scheduled_started_at from monitor_config');
+  const manual=(await scalar('select begin_monitor(true)')).token;assert.ok(manual);
+  assert.deepEqual(await scalar('select last_scheduled_started_at from monitor_config'),cadence,'manual check preserves scheduled cadence');
+  await p.query('select finish_monitor($1,1,0,null)',[manual]);
+ }
+ await p.exec('update monitor_config set interval_minutes=5;commit');
  // Separate engine instance reopens on-disk database and sees prior state.
  await p.close();p=new PGlite(dir);assert.equal(await scalar('select count(*)::int from incidents'),2);
  const newer=(await scalar('select begin_monitor(true)')).token;

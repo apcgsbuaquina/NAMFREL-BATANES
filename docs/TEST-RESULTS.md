@@ -25,7 +25,13 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **29 passed, 0 failed**, including no-sign-in, dashboard error, check-log, scheduling and PDF regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **30 passed, 0 failed**, including no-sign-in, dashboard error, check-log, scheduling and PDF regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The production build generated all seven API routes plus the dashboard.
+
+## Scheduler timing investigation, 28 November afternoon
+
+Read-only production inspection at 1:41 p.m. PHT found a real scheduled run completed at **1:40:36 p.m.**, with six collections and zero failures. The preceding scheduled start was **1:30:02 p.m.**, followed by **1:40:00 p.m.**; numerous earlier five-minute slots were also missing. The exact elapsed-time database gate explains these omissions: a small decrease in HTTP arrival delay makes the next five-minute tick `not due`. Manual starts also advanced the same timer.
+
+Migration 003 and the dashboard repair are tested. Isolated PostgreSQL tests reproduce the late-previous-slot case, admit the new slot, reject sequential duplicate requests after completion, preserve manual/scheduled separation, and test 1/5/7/60-minute intervals. Existing RLS, lease fencing and end enforcement tests run with all three migrations. Dashboard tests cover clock-aligned due times, the 90-second grace, active leases, real overdue degradation, manual checks and legacy run-history fallback. Applying 003 to production and verifying subsequent consecutive Cron ticks require the project's SQL-admin session and remain pending.
 
 The PDF tests cover OCR evidence labeling, Philippine publication-time parsing, missing/expired validity rejection, conditional requests skipping OCR, failed retrieval/OCR remaining failures, non-PDF input rejection, worker timeout termination and blocking the document exception for any other URL. Build tracing was checked for the worker script, PDF library, OCR worker/core and bundled English model. The fixed official URL remains subject to robots, public DNS pinning, HTTPS, a 2 MB download cap and network timeouts. Parsing/rendering/OCR occurs in a disposable memory-limited worker with an 18-second deadline; only one page is accepted.
 

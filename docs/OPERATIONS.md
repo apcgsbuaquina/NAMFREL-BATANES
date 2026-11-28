@@ -67,6 +67,7 @@ Copy handover includes urgency totals, separate operational states, evidence, so
 | Writes return origin error | `APP_ORIGIN` must exactly match current production origin; preview deployments need their own correct environment |
 | 401 scheduler response | Vault secret must exactly equal Vercel secret, at least 32 characters; inspect whether response is application JSON or platform protection HTML |
 | Cron says succeeded, no run | Inspect `net._http_response`, not just SQL scheduling result; check endpoint URL, DNS, protection and Vercel logs |
+| Overdue with alternating five-/ten-minute gaps | Apply migration 003. The original exact elapsed-time gate could skip Cron requests arriving a second earlier than the previous tick. The replacement claims UTC interval slots; manual checks no longer shift them. See `docs/SCHEDULER-TIMING.md`. The dashboard allows 90 seconds for dispatch/refresh and recognizes an active lease, while retaining genuinely overdue timestamps |
 | `skip: paused`, `before start`, `not due`, `ended`, `locked` | Expected gate; inspect config/last run/lease rather than repeatedly calling |
 | Stuck running | Lease auto-expires. Next eligible check reclaims it. Investigate duration/DB/network rather than manually stealing active locks |
 | Source HTTP error, robots unavailable, no selector | Listed as a coverage gap. Test adapter, follow access policy, update narrow selector only after inspection; use manual intake meanwhile |

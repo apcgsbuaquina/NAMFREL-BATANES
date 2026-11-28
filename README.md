@@ -12,7 +12,7 @@ Requires Node.js 24 (tested with Node 24.12). From this directory:
 npm.cmd ci
 Copy-Item .env.example .env.local
 # Fill .env.local locally; never commit or paste its secrets into chat.
-# Apply both migrations to a separate Supabase project first.
+# Apply migrations 001, 002 and 003 in order to a separate Supabase project first.
 npm.cmd run seed
 npm.cmd run dev
 ```
@@ -37,6 +37,7 @@ The seed, diagnosis and deployment-verification commands load `.env` if present 
 - PAGASA weekly outlook uses its official PDF, with bundled local English OCR when PDF text is unavailable. An isolated worker has an 18-second deadline; dates and recognition quality are checked. Evidence identifies OCR and remains subject to manual review. No AI API key or external OCR service is used.
 - Persistent discovery queue, separate source reports and content versions, canonical-URL matching, content fingerprints, correction history, manually linked corroborating reports and deduplicated alerts.
 - PostgreSQL lease and fencing; configurable window and interval; shutdown gate; final register snapshot on the first post-window call.
+- Scheduled collection claims fixed UTC interval slots, independent of manual checks and request-arrival jitter. Existing installations need migration 003; the dashboard provides its SQL until applied. See [timing repair](docs/SCHEDULER-TIMING.md).
 - Responsive dashboard without sign-in: urgency counts, source health, distinct election/deployment/boat/materials status cards, filtered register, advisory watchlist, evidence/history, manual intake/review/linking, check now, pause/resume, CSV and handover summary. A separate Check log lists source requests and report reviews, including unflagged results, limited content, failed requests, unchanged sources and pending full articles.
 - Dedicated scheduler secret, server-only database credentials and RLS; safe outbound HTTP with public DNS validation, pinned connections and redirect revalidation. Manually submitted links are stored and never fetched.
 - Optional internal HTTPS notification webhook with idempotency keys and durable delivery history. No email/social publishing or background browser notification integration is claimed. Dashboard reports are readable by anyone who can reach the deployment URL.

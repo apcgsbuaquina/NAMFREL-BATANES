@@ -39,6 +39,18 @@ test('an unverified scheduler has no invented next-check countdown',()=>{
  assert.equal(overdue.at,'2026-11-28T00:45:00.000Z');assert.match(overdue.message,/Overdue/);
 });
 
+test('scheduled clock slots ignore manual checks and allow dispatch and refresh latency',()=>{
+ const config={enabled:true,starts_at:'2026-11-27T00:00:00Z',ends_at:'2026-11-28T16:00:00Z',interval_minutes:5,scheduled_verified_at:'2026-11-28T05:30:38Z',last_scheduled_started_at:'2026-11-28T05:30:02Z',last_started_at:'2026-11-28T05:34:59Z'};
+ const now=(s:string)=>new Date('2026-11-28T'+s+'Z').valueOf();
+ assert.deepEqual(nextCheck(config,now('05:34:59')),{at:'2026-11-28T05:35:00.000Z',message:'Expected if scheduler is healthy'});
+ assert.equal(nextCheck(config,now('05:35:45')).message,'Awaiting scheduled check');
+ assert.match(nextCheck(config,now('05:36:31')).message,/Overdue/);
+ assert.equal(nextCheck({...config,lock_until:'2026-11-28T05:37:00Z'},now('05:36:31')).message,'Check in progress');
+ assert.equal(monitorState({...config,last_completed_at:'2026-11-28T05:35:30Z'},[],[],now('05:36:31')),'Degraded','recent manual completion cannot conceal a missed scheduled check');
+ const legacy={...config,last_scheduled_started_at:undefined};
+ assert.equal(nextCheck(legacy,now('05:34:59'),[{trigger_kind:'manual',started_at:config.last_started_at},{trigger_kind:'scheduled',started_at:'2026-11-28T05:30:02Z'}]).at,'2026-11-28T05:35:00.000Z');
+});
+
 test('scheduler secret health check validates credentials without starting collection',async()=>{
  const before=process.env.MONITOR_SECRET;process.env.MONITOR_SECRET='x'.repeat(40);
  try {assert.equal((await monitorHealth(new Request('https://example.org/api/monitor'))).status,401);const response=await monitorHealth(new Request('https://example.org/api/monitor',{headers:{authorization:'Bearer '+'x'.repeat(40)}}));assert.equal(response.status,200);assert.deepEqual(await response.json(),{authorized:true,collectionStarted:false});}
