@@ -25,7 +25,13 @@ The source probe is [`artifacts/source-probe.json`](../artifacts/source-probe.js
 
 ## Automated behavior tests
 
-`npm.cmd test`: **30 passed, 0 failed**, including no-sign-in, dashboard error, check-log, scheduling and PDF regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The production build generated all seven API routes plus the dashboard.
+`npm.cmd test`: **33 passed, 0 failed**, including no-sign-in, dashboard error, check-log, scheduling, classification and PDF regressions. These are explicitly simulated fixtures except for the independently recorded live probes above. `npm.cmd run typecheck` and `npm.cmd run build` passed. The production build generated all seven API routes plus the dashboard.
+
+## Routine voting instructions false positive
+
+The saved PNA report “Batanes special congressional poll set Nov. 28” described deployed materials and ordinary ballot-marking/counting procedures. The former bare `ballot`/`election material` match incorrectly classified it as a MEDIUM materials lead. Materials classification now requires a nearby explicit problem such as missing, damaged, delayed or tampered materials, with common direct negations excluded. Routine schedule/instruction background is a LOW operational advisory; reported schedule changes remain MEDIUM. A schedule mention no longer turns a genuine materials or phishing lead into an advisory.
+
+The specific live record `3330117e-3901-4076-8b8f-720566fc16be` was corrected through the audited review endpoint at the user's request. It now has category `Official schedule or instructions`, record type `Operational advisory or forecast`, urgency `LOW`, and status `Updated`. Evidence, linked source, prior Supporting Context review, unknown location/time fields and provisional confidence were retained. It belongs in the watchlist rather than the incident-register view. Source collection continues to preserve reviewed corrections.
 
 ## Scheduler timing investigation, 28 November afternoon
 
