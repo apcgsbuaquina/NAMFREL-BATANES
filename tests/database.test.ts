@@ -16,7 +16,6 @@ test('PostgreSQL engine integration: persistence, RLS, lease fencing, versions, 
  await p.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
  for(const name of ['001_monitor.sql','002_manual_audit.sql']){const sql=await readFile('supabase/migrations/'+name,'utf8');await p.exec(sql.replace('create extension if not exists pgcrypto;',''));}
  const timingSql=await readFile('supabase/migrations/003_scheduler_slots.sql','utf8');
- assert.equal((await readFile('public/scheduler-timing-fix.sql','utf8')).trim(),timingSql.trim(),'dashboard repair download must match the tested migration');
  await p.exec("insert into runs(id,trigger_kind,started_at,finished_at,status) values(gen_random_uuid(),'scheduled',now()-interval '2 hours',now()-interval '119 minutes','completed'),(gen_random_uuid(),'manual',now()-interval '1 hour',now()-interval '59 minutes','completed')");
  await p.exec(timingSql);await p.exec(timingSql);
  assert.equal((await p.query<any>("select last_scheduled_started_at=(select max(started_at) from runs where trigger_kind='scheduled') as correct from monitor_config")).rows[0].correct,true,'repeatable migration backfills from real scheduled history, not manual history');

@@ -2,7 +2,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {categories,confidences,phTime,statuses,urgencies} from '@/lib/types';
 import {monitorState,nextCheck} from '@/lib/status';
-import SchedulerTimingRepair from './scheduler-timing-repair';
 import CheckLog from './check-log';
 import SchedulerSetup from './scheduler-setup';
 
@@ -40,7 +39,6 @@ export default function Dashboard({configured}:{configured:boolean}) {
     <section className="monitor-strip"><div><span className={'status-dot '+(monitorState(config,data.runs,data.sources)==='Enabled'?'live':'')}/><strong>{monitorState(config,data.runs,data.sources)}</strong><span className="muted">{config.scheduled_verified_at?'Server checks every':'Configured interval:'} {config.interval_minutes} min</span></div><button disabled={busy} onClick={()=>act({action:'check'})}>{busy?'Working…':'Check now'}</button></section>
     {config.enabled&&!config.scheduled_verified_at&&<div className="scheduler-notice"><span>Automatic checks are not verified. Use Check now for an immediate collection; finish Supabase Cron setup for unattended checks.</span><button onClick={()=>setTab('Controls')}>Scheduler setup</button></div>}
     <div className="check-times"><span>Last completed <b>{phTime(config.last_completed_at)}</b></span><span>Last collection <b>{phTime(config.last_collection_at)}</b></span><span>Next expected <b>{next?.at?phTime(next.at):next?.message}{next?.at&&<small className="schedule-detail">{next.message}</small>}</b></span><span>Scheduled verification <b>{phTime(config.scheduled_verified_at)}</b></span></div>
-    <SchedulerTimingRepair applied={Object.hasOwn(config,'last_scheduled_started_at')}/>
     <section className="metrics">{urgencies.map(u=><button key={u} className={'metric '+u.toLowerCase()} onClick={()=>setFilters({...filters,urgency:filters.urgency===u?'':u})}><span>{u}</span><strong>{incidents.filter((i:any)=>i.data.urgency===u).length}</strong><small>{u==='CRITICAL'?'Immediate coordination':u==='HIGH'?'Prompt verification':u==='MEDIUM'?'Operational attention':'Background / resolved'}</small></button>)}</section>
     <section className="operational-grid">{data.operational.map((o:any)=>{const valid=o.valid_until&&new Date(o.valid_until)>new Date()&&o.evidence_url;return <article className="op-card" key={o.kind}><div className="card-label">{opLabels[o.kind]}</div><h3>{valid?o.statement:'Unverified'}</h3><p>{valid?o.evidence:'No current evidence-backed status has been entered.'}</p><div className="small">Verified: {phTime(o.verified_at)}{o.valid_until&&<> · Expires: {phTime(o.valid_until)}</>}</div>{o.evidence_url&&<a href={o.evidence_url} target="_blank" rel="noreferrer">Review evidence</a>}</article>;})}</section>
     <div className="scope-note">Weather and boat cancellations do not establish an election postponement. Public information does not confirm NAMFREL team deployment.</div>
