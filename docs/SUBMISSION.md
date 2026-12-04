@@ -10,6 +10,8 @@
 
 ## Approved data and persistence
 
+The dashboard overview also shows the archived news collection in a separate analytics layout: 53 news items, 52 full texts and one snippet-only item, excluding the three PAGASA advisory source items and excluding curated team-source citations. These are collection/rule-screening counts, not 53 Batanes incidents or independent verifications. The recent-news view defaults to the one article linked to a retained Batanes monitoring record, with an All collected view and progressive loading. Category/urgency charts use only the three team reports. No sentiment data or average sentiment is manufactured. Unsupported municipality-level incident mapping is replaced by an explicit location-coverage note. The archive remains ended.
+
 `submissions/team-reports.json` is the version-controlled release manifest, currently `2026-12-04.1`. `src/lib/team-reports.ts` validates exactly three distinct report codes, one MEDIUM/two LOW, one update attached only to BATANES-001, valid references and unknown logging times for 002/003.
 
 One Supabase table, `team_reports`, stores the validated payloads and separate encoding timestamps. Publication, original team logging and incident occurrence are distinct. No fabricated midnight times are used. The user applied `supabase/submission-setup.sql`, and the administrative import was then repeated successfully to verify idempotence and both archived bulletin references. Runtime loading was verified as `storage: supabase`.

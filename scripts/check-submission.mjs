@@ -9,6 +9,18 @@ try{
  const response=await page.goto(base+'/dashboard');assert.equal(response.status(),200);
  assert.equal(await page.locator('.submission-table tbody tr').count(),3);
  assert.equal(await page.locator('form,textarea,input').count(),0);
+ assert.equal(await page.getByTestId('news-total').innerText(),'53');
+ assert.equal(await page.getByTestId('screened-total').innerText(),'52');
+ assert.equal(await page.getByTestId('team-total').innerText(),'3');
+ assert.equal(await page.getByTestId('critical-total').innerText(),'0');
+ assert.equal(await page.locator('.recent-news-item').count(),1);
+ await page.getByRole('button',{name:'All collected (53)',exact:true}).click();
+ assert.equal(await page.locator('.recent-news-item').count(),6);
+ await page.getByRole('button',{name:'Show more articles'}).click();
+ assert.equal(await page.locator('.recent-news-item').count(),12);
+ await page.getByRole('button',{name:'Batanes-linked (1)',exact:true}).click();
+ assert.equal(await page.locator('.recent-news-item').count(),1);
+ assert.equal(await page.getByText('Avg Sentiment',{exact:true}).count(),0);
  await page.screenshot({path:'tmp/submission-qa/dashboard-desktop.png',fullPage:true});
  for(const code of ['BATANES-001','BATANES-002','BATANES-003']){
   const r=await page.goto(base+'/dashboard/reports/'+code);assert.equal(r.status(),200);
@@ -35,5 +47,5 @@ try{
   await page.goto(base+route);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No document-wide overflow at '+route);
   if(route==='/dashboard')await page.screenshot({path:'tmp/submission-qa/dashboard-mobile.png',fullPage:true});
  }
- console.log(JSON.stringify({origin:base,result:'passed',teamReports:3,attachedUpdates:1,storage:data.storage,evidenceVersions:2,mobileWidth:390,publicTeamPostStatus:405,screenshots:'tmp/submission-qa'}));
+ console.log(JSON.stringify({origin:base,result:'passed',newsArticles:53,fullTexts:52,snippetOnly:1,teamReports:3,attachedUpdates:1,articleFilters:'passed',storage:data.storage,evidenceVersions:2,mobileWidth:390,publicTeamPostStatus:405,screenshots:'tmp/submission-qa'}));
 }finally{await browser.close();}

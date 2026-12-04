@@ -2,6 +2,8 @@
 
 ## Submission release — 4 December 2026
 
+Dashboard analytics redesign: 39 automated tests pass, including separate article/team totals, full-text versus snippet coverage, source-type filtering, retained excerpt selection and unavailable-data handling. Production-build browser checks verify the saved totals (53 articles, 52 full texts, one snippet), Batanes-linked/all-collected filters and progressive article display, plus the prior report/evidence/mobile/read-only checks. No sentiment metrics or unsupported map locations are generated.
+
 The new presentation uses three Supabase team rows, one embedded BATANES-001 gale update, and a versioned release manifest. Both archived bulletin references were checked against live saved evidence. The original four automated records, end timestamp, last collection and final snapshot were preserved. The Viber correction, unknown logging times and report-specific qualifications are included in the dashboard and printable materials. All 37 automated tests pass; desktop/mobile Chromium checks passed against the local production build. PDF pages were rendered for visual inspection. See `docs/SUBMISSION.md` for the precise access-control testing scope and release/deployment checks.
 
 The same Chromium checks subsequently passed against Vercel production deployment `c1384c1`, including PDF downloads and real saved evidence pages. The public team endpoint reported Supabase storage and rejected POST with 405. A separate live read confirmed that monitoring remained ended and that the original four-record archive and final snapshot were preserved.
