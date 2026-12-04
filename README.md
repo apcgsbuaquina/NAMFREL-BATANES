@@ -1,5 +1,7 @@
 # Batanes Election Incident Monitor
 
+Final class presentation (4 December 2026): **https://namfrel-batanes.vercel.app/dashboard**. Three curated team reports and one attached update are separate from the automated archive. Report and poster PDFs/HTML are linked from the presentation. See [submission data, evidence and validation](docs/SUBMISSION.md).
+
 NAMFREL Incident Report Intake Team application with no sign-in: Next.js App Router + TypeScript, Supabase PostgreSQL, Vercel serverless collection, and Supabase Cron HTTP checks. All displayed times use Asia/Manila (UTC+8); stored times are UTC `timestamptz`.
 
 **Production dashboard and real scheduled collection have been verified at https://namfrel-batanes.vercel.app/.** Source coverage can be degraded independently of scheduler health. There are no fabricated live incidents. See [actual test results](docs/TEST-RESULTS.md) and [configuration/deployment instructions](docs/DEPLOYMENT.md).

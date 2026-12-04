@@ -1,5 +1,9 @@
 # Verification results — 28 November 2026
 
+## Submission release — 4 December 2026
+
+The new presentation uses three Supabase team rows, one embedded BATANES-001 gale update, and a versioned release manifest. Both archived bulletin references were checked against live saved evidence. The original four automated records, end timestamp, last collection and final snapshot were preserved. The Viber correction, unknown logging times and report-specific qualifications are included in the dashboard and printable materials. All 37 automated tests pass; desktop/mobile Chromium checks passed against the local production build. PDF pages were rendered for visual inspection. See `docs/SUBMISSION.md` for the precise access-control testing scope and release/deployment checks.
+
 **Production dashboard and real scheduled monitoring are verified.** The repaired production collector completed at **2:41 a.m. PHT on 28 November 2026**, collecting all six enabled sources with zero failures. This repair acceptance check was manual. The latest independently verified scheduled run completed at **2:30 a.m. PHT**, before the PDF repair, collecting five sources with one weekly-outlook extraction failure. The current actual source-probe artifact was generated around **2:32 a.m. PHT on 28 November**. External alert delivery remains unconfigured and unverified.
 
 ## Actual live-source adapter tests

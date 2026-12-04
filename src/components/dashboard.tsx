@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useEffect,useMemo,useState} from 'react';
 import {categories,confidences,phTime,statuses,urgencies} from '@/lib/types';
 import {monitorState,nextCheck} from '@/lib/status';
@@ -31,7 +32,7 @@ export default function Dashboard({configured}:{configured:boolean}) {
  const next=config?nextCheck(config,Date.now(),data.runs):null;
  return <div className="app-shell">
   <header className="site-header">
-   <div className="primary-header"><span className="site-name">NAMFREL</span><nav aria-label="Dashboard navigation">{['Register','Watchlist','Check log','Sources','Alerts','Controls'].map(t=><button key={t} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}{t==='Alerts'&&data&&<span className="nav-count">{data.notifications.length}</span>}</button>)}</nav></div>
+   <div className="primary-header"><span className="site-name">NAMFREL</span><nav aria-label="Dashboard navigation"><Link href="/dashboard">Dashboard</Link>{['Register','Watchlist','Check log','Sources','Alerts','Controls'].map(t=><button key={t} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}{t==='Alerts'&&data&&<span className="nav-count">{data.notifications.length}</span>}</button>)}</nav></div>
    <div className="secondary-header"><span>28 November 2026 &middot; Special congressional election</span><span>Philippine time &middot; UTC+8</span></div>
   </header>
   <main><div className="content"><div className="page-heading"><h1>Batanes Election Incident Monitor</h1><div className="heading-actions">{configured&&<button className="primary" onClick={()=>{setManual(true);setEditJson(JSON.stringify(blankFinding,null,2));}}>Manual report</button>}</div></div>

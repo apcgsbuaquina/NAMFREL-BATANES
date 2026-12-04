@@ -2,8 +2,12 @@
   "name": "batanes-incident-monitor",
   "version": "1.0.0",
   "private": true,
-  "engines": {"node":"24.x"},
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
+    "submission:build": "tsx scripts/build-submission.tsx",
+    "submission:import": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/import-team-reports.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -22,6 +26,7 @@
     "fast-xml-parser": "5.12.1",
     "ipaddr.js": "2.5.0",
     "next": "16.4.6",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "robots-parser": "3.1.2",
@@ -32,7 +37,9 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "tsx": "4.23.15",

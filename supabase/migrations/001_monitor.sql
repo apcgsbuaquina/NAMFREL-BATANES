@@ -9,7 +9,9 @@ create table public.monitor_config(
  last_started_at timestamptz, lock_token uuid, lock_until timestamptz,
  last_completed_at timestamptz, last_collection_at timestamptz, scheduled_verified_at timestamptz,
  check(ends_at>starts_at));
-insert into public.monitor_config(id) values(true);
+-- Fresh archive installations must also work after the historical end date.
+-- Monitoring still defaults to paused; existing installations are unchanged.
+insert into public.monitor_config(id,starts_at) values(true,least(now(),'2026-11-27 16:00:00+00'::timestamptz));
 create table public.sources(id text primary key, config jsonb not null, enabled boolean not null default false,
  etag text, last_modified text, last_checked_at timestamptz, last_success_at timestamptz, last_error text);
 create table public.runs(id uuid primary key, trigger_kind text not null, started_at timestamptz not null default now(),
