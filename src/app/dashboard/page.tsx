@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 export default async function Page(){
  const [{reports},news]=await Promise.all([loadTeamReports(),loadNewsArchive()]);
  return <div className="analytics-shell"><SubmissionHeader/><main className="submission-content analytics-content">
-  <div className="analytics-intro"><div><h1>Batanes Election Incident Dashboard</h1><p>Archived news screening and consolidated team reports · Presentation / submission: 4 December 2026</p></div><span className="analytics-tag">Monitoring completed · 28 Nov 2026</span></div>
+  <div className="analytics-intro"><div><h1>Batanes Election Incident Dashboard</h1><p>Archived news screening and consolidated team reports</p></div><span className="analytics-tag">Monitoring completed · 28 Nov 2026</span></div>
   <AnalyticsStats reports={reports} news={news}/>
   <div className="analytics-grid"><ArticleCoverage news={news}/><TeamUrgency reports={reports}/><TeamCategories reports={reports}/><SourceBreakdown news={news}/></div>
   <div className="analytics-disclosure"><strong>Separate datasets:</strong> {news.available?news.total:'Unavailable'} collected news articles, three team reports and one update attached to BATANES-001. Actual election impact was not established; report totals are not confirmed incidents or violations.</div>
