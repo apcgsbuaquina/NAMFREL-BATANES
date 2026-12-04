@@ -5,7 +5,8 @@ import {PGlite} from '@electric-sql/pglite';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {approvedReports,validateTeamReports,allEvidence,displayTime,submissionVersion} from '../src/lib/team-reports';
 import {loadTeamReports} from '../src/lib/team-report-data';
-import {PrintReport,Poster,TeamTable,ReportDetails} from '../src/components/submission';
+import {PrintReport,TeamTable,ReportDetails} from '../src/components/submission';
+import SuppliedPoster from '../src/components/supplied-poster';
 
 test('three submitted reports retain one attached update, dates, qualifications and supported transmission channel',()=>{
  const [a,b,c]=approvedReports;assert.equal(approvedReports.length,3);assert.equal(a.updates.length,1);assert.equal(a.logged.time,'02:07');assert.equal(a.updates[0].logged.time,'13:26');
@@ -17,12 +18,13 @@ test('three submitted reports retain one attached update, dates, qualifications 
  const duplicate=structuredClone(approvedReports);duplicate[2].code='BATANES-002';assert.throws(()=>validateTeamReports(duplicate));
  const fourth=structuredClone(approvedReports);fourth[1].updates=structuredClone(a.updates);assert.throws(()=>validateTeamReports(fourth));
 });
-test('presentation, report and poster use the same three-report release without exposing withheld identity or edit forms',async()=>{
- for(const element of [<TeamTable reports={approvedReports}/>,<PrintReport reports={approvedReports}/>,<Poster reports={approvedReports}/>,<ReportDetails report={approvedReports[1]}/>]){
+test('curated report materials preserve the release and the supplied poster is image-only',async()=>{
+ for(const element of [<TeamTable reports={approvedReports}/>,<PrintReport reports={approvedReports}/>,<SuppliedPoster/>,<ReportDetails report={approvedReports[1]}/>]){
   const html=renderToStaticMarkup(element);assert.doesNotMatch(html,/<form|<textarea|Rosas Marlon/i);
  }
- for(const name of ['final-report','poster']){const html=await readFile('public/submission/'+name+'.html','utf8');for(const r of approvedReports)assert.match(html,new RegExp(r.code));assert.match(html,/4 December 2026/);assert.match(html,/Viber/);assert.doesNotMatch(html,/Rosas Marlon/);}
- const poster=await readFile('public/submission/poster.html','utf8');assert.match(poster,/data:image\/svg\+xml/);
+ const html=await readFile('public/submission/final-report.html','utf8');for(const r of approvedReports)assert.match(html,new RegExp(r.code));assert.match(html,/4 December 2026/);assert.match(html,/Viber/);assert.doesNotMatch(html,/Rosas Marlon/);
+ const poster=await readFile('public/submission/poster.html','utf8');assert.match(poster,/data:image\/png;base64/);assert.ok(poster.includes((await readFile('public/submission/poster.png')).toString('base64')));
+ const supplied=renderToStaticMarkup(<SuppliedPoster/>);assert.doesNotMatch(supplied,/<header|<nav|<p>|<h[1-6]/);assert.equal((supplied.match(/<img /g)??[]).length,1);
 });
 test('single-table setup is repeatable, preserves the archive and denies direct anonymous reads and writes',async()=>{
  const p=new PGlite();try{

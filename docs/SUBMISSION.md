@@ -1,5 +1,7 @@
 # Final class submission — 4 December 2026
 
+Poster override: at the user's explicit request, `/dashboard/poster` and the poster downloads now display only the supplied `Three report badges, vertically aligned.png`, copied byte-for-byte to `public/submission/poster.png`. There is no surrounding header, caption, navigation, extra QR or generated report text on the poster page. The supplied artwork retains its original text-message wording unchanged; the structured team dataset and final report continue to use the supported Viber description and documented correction. Earlier statements about a dataset-generated poster apply to the preceding edition, not this supplied-image override.
+
 ## Entry points and deliverables
 
 - `/dashboard`: consolidated team findings, three reports and one attached update.

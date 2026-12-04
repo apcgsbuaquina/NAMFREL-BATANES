@@ -102,6 +102,9 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px Arial, Helvetica, sans-serif; }
+.supplied-poster { width:100%; max-width:1055px; margin:0 auto; line-height:0; }
+.supplied-poster img { display:block; width:100%; height:auto; }
+@media print { .supplied-poster { max-width:none; margin:0; } }
 .analytics-shell { min-height:100vh; background:#f7f9fc; }
 .analytics-content { width:min(1120px,92%); padding-top:32px; }
 .analytics-intro { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:22px; }

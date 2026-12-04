@@ -2,7 +2,8 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {renderToStaticMarkup} from 'react-dom/server';
 import QRCode from 'qrcode';
 import {approvedReports,submissionVersion} from '../src/lib/team-reports';
-import {PrintReport,Poster,SubmissionFooter} from '../src/components/submission';
+import {PrintReport,SubmissionFooter} from '../src/components/submission';
+import SuppliedPoster from '../src/components/supplied-poster';
 const base='https://namfrel-batanes.vercel.app';
 await mkdir('public/submission',{recursive:true});
 const qr=await QRCode.toString(base+'/dashboard',{type:'svg',margin:2,errorCorrectionLevel:'M'});
@@ -10,10 +11,10 @@ await writeFile('public/submission/dashboard-qr.svg',qr);
 const css=await readFile('src/app/globals.css','utf8');
 for(const [name,title,body] of [
  ['final-report','Batanes final team report',<><PrintReport reports={approvedReports}/><SubmissionFooter/></>],
- ['poster','Batanes team report poster',<Poster reports={approvedReports}/>]
+ ['poster','Batanes team report poster',<SuppliedPoster/>]
 ] as const){
- const content=renderToStaticMarkup(body).replaceAll('href="/dashboard',`href="${base}/dashboard`).replace('src="/submission/dashboard-qr.svg"','src="data:image/svg+xml,'+encodeURIComponent(qr)+'"');
- await writeFile('public/submission/'+name+'.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body><main class="submission-content">'+content+'</main></body></html>');
+ const content=renderToStaticMarkup(body).replaceAll('href="/dashboard',`href="${base}/dashboard`).replace('src="/submission/poster.png"','src="data:image/png;base64,'+(await readFile('public/submission/poster.png')).toString('base64')+'"');
+ await writeFile('public/submission/'+name+'.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body>'+(name==='poster'?content:'<main class="submission-content">'+content+'</main>')+'</body></html>');
 }
 const migration=await readFile('supabase/migrations/004_team_reports.sql','utf8');
 const literal=(s:string)=>"'"+s.replaceAll("'","''")+"'";

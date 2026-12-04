@@ -34,8 +34,8 @@ try{
  }
  for(const name of ['report','poster']){
   await page.goto(base+'/dashboard/'+name);await page.screenshot({path:'tmp/submission-qa/'+name+'.png',fullPage:true});
-  assert.match(await page.locator('main').innerText(),/4 December 2026/);
-  if(name==='poster'){const img=page.locator('.poster-qr img');assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));}
+  if(name==='report')assert.match(await page.locator('main').innerText(),/4 December 2026/);
+  if(name==='poster'){const img=page.locator('.supplied-poster img');assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));assert.equal((await page.locator('body').innerText()).trim(),'');assert.equal(await page.locator('header,nav,button').count(),0);}
  }
  const data=await(await page.request.get(base+'/api/team-reports')).json();assert.equal(data.reports.length,3);assert.equal(data.storage,'supabase');
  assert.equal((await page.request.post(base+'/api/team-reports',{data:{}})).status(),405);
