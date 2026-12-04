@@ -1,2 +1,3 @@
 import SuppliedPoster from '@/components/supplied-poster';
-export default function Page(){return <SuppliedPoster/>;}
+import {SubmissionHeader} from '@/components/submission';
+export default function Page(){return <div className="poster-website"><SubmissionHeader/><div className="poster-website-content"><SuppliedPoster/></div></div>;}
