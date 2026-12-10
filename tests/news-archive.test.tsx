@@ -2,15 +2,15 @@ import {test,mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {loadNewsArchive,summarizeNews,articleExcerpt,type ArchivedArticle} from '../src/lib/news-archive';
-import {AnalyticsStats,ArticleCoverage,TeamUrgency,TeamCategories} from '../src/components/dashboard-analytics';
+import {AnalyticsStats,TeamUrgency,SourceBreakdown} from '../src/components/dashboard-analytics';
 import {approvedReports} from '../src/lib/team-reports';
 const fixture:ArchivedArticle[]=[{id:'a',title:'SIMULATED article',url:'https://example.org/a',publisher:'TEST',publishedAt:null,checkedAt:null,access:'full content',excerpt:'TEST ONLY',linked:true},{id:'b',title:'SIMULATED limited article',url:'https://example.org/b',publisher:'TEST',publishedAt:null,checkedAt:null,access:'headline/snippet only',excerpt:'',linked:false}];
 test('article coverage counts unique saved rows separately from curated team reports and limited content',()=>{
  const summary=summarizeNews(fixture);assert.deepEqual({total:summary.total,full:summary.fullText,limited:summary.limited,linked:summary.linked},{total:2,full:1,limited:1,linked:1});
  assert.equal(articleExcerpt('SIMULATED title and byline. MANILA – Retained article opening.'),'MANILA – Retained article opening.');
  const news={available:true as const,articles:fixture,...summary};
- const html=renderToStaticMarkup(<><AnalyticsStats reports={approvedReports} news={news}/><ArticleCoverage news={news}/><TeamUrgency reports={approvedReports}/><TeamCategories reports={approvedReports}/></>);
- assert.match(html,/data-testid="news-total">2/);assert.match(html,/data-testid="team-total">3/);assert.match(html,/data-testid="screened-total">1/);assert.doesNotMatch(html,/Avg Sentiment|Average sentiment/);assert.match(html,/not a confirmed-incident count/);
+ const html=renderToStaticMarkup(<><AnalyticsStats reports={approvedReports} news={news}/><TeamUrgency reports={approvedReports}/><SourceBreakdown news={news}/></>);
+ assert.match(html,/data-testid="news-total">2/);assert.match(html,/data-testid="team-total">3/);assert.match(html,/data-testid="screened-total">1/);assert.doesNotMatch(html,/Avg Sentiment|Average sentiment/);assert.match(html,/screening does not establish a confirmed incident/);
 });
 test('news loader excludes advisory/manual rows, keeps latest saved excerpt, and distinguishes unavailable data from zero',async()=>{
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;process.env.NEXT_PUBLIC_SUPABASE_URL='https://example.org';process.env.SUPABASE_SERVICE_ROLE_KEY='TEST';let available=true;
