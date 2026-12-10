@@ -13,7 +13,6 @@ export function validateTeamReports(input:unknown):TeamReport[]{
  if(new Set(reports.map(r=>r.code)).size!==3)throw new Error('Exactly three distinct team reports required');
  if(reports[0].urgency!=='MEDIUM'||reports.slice(1).some(r=>r.urgency!=='LOW'))throw new Error('Submission urgency totals changed');
  if(reports[0].updates.length!==1||reports[0].updates[0].id!=='BATANES-001-U1'||reports.slice(1).some(r=>r.updates.length))throw new Error('Only one update, attached to BATANES-001, is allowed');
- if(reports.slice(1).some(r=>r.logged.time!==null))throw new Error('Unknown logging times must remain unknown');
  if(reports.some(r=>r.related.some(code=>!reports.some(other=>other.code===code))))throw new Error('Unknown cross-reference');
  return reports;
 }

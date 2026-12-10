@@ -12,9 +12,9 @@ import {posterAsset} from '../src/lib/poster-asset';
 test('three submitted reports retain one attached update, dates, qualifications and supported transmission channel',()=>{
  const [a,b,c]=approvedReports;assert.equal(approvedReports.length,3);assert.equal(a.updates.length,1);assert.equal(a.logged.time,'02:07');assert.equal(a.updates[0].logged.time,'13:26');
  assert.equal(a.evidence[0].published.date,'2026-11-27');assert.equal(a.evidence[0].published.time,'16:00');assert.equal(a.updates[0].evidence[0].published.time,'11:00');
- assert.ok(allEvidence(a).every(e=>e.sourceItemId&&e.versionId));assert.equal(b.logged.time,null);assert.equal(c.logged.time,null);assert.match(displayTime(b.logged),/time not recorded/);
+ assert.ok(allEvidence(a).every(e=>e.sourceItemId&&e.versionId));assert.equal(b.logged.time,'16:12');assert.equal(c.logged.time,'16:24');assert.match(displayTime(b.logged),/4:12 pm PHT/i);assert.match(displayTime(c.logged),/4:24 pm PHT/i);assert.match(displayTime({date:'2026-11-28',time:null}),/time not recorded/);
  assert.equal(b.evidence[0].published.date,'2026-10-09');assert.equal(c.evidence[0].published.date,'2026-11-26');assert.ok(approvedReports.every(r=>r.occurrence===null));
- assert.match(c.summary,/Viber/);assert.doesNotMatch(c.summary,/SMS|text-message/i);assert.match(c.summary,/Physical originals still required delivery/);assert.equal(c.corrections.length,1);assert.match(c.corrections[0].reason,/Corrected/);
+ assert.match(c.summary,/Viber/);assert.doesNotMatch(c.summary,/SMS|text-message/i);assert.match(c.summary,/Physical originals still required delivery/);assert.ok(c.corrections.some(x=>x.field==='Transmission method'&&/Corrected/.test(x.reason)));assert.ok([b,c].every(r=>r.corrections.some(x=>x.field==='Team logging time'&&x.date==='2026-12-11')));
  assert.match(b.sourceVerification,/not independently reviewed/);assert.match(c.impactVerification,/not established/);
  const duplicate=structuredClone(approvedReports);duplicate[2].code='BATANES-002';assert.throws(()=>validateTeamReports(duplicate));
  const fourth=structuredClone(approvedReports);fourth[1].updates=structuredClone(a.updates);assert.throws(()=>validateTeamReports(fourth));

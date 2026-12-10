@@ -1,17 +1,15 @@
 # Final class submission — 4 December 2026
 
-Current illustrated poster (v3): `/dashboard/poster` keeps the normal NAMFREL header/navigation and displays `public/submission/poster-v3.png` as its only main content. It restores the original spacious three-report layout, removes the logging and lessons panels, and retains the supported Viber document-image wording and physical-original delivery requirement. The compact sources strip distinguishes automated PNA, Philstar and PAGASA collection from the team-reviewed SunStar source. The six enabled source adapters all have saved successful checks through 28 November 2026; SunStar is a curated evidence reference, not an automated integration. No direct COMELEC, Coast Guard, NAMFREL, Facebook or search-API coverage is claimed. Three reports and one attached gale update remain separate counts.
+Current supplied poster (v4): `/dashboard/poster` retains the normal NAMFREL header/navigation and displays `public/submission/poster-v4.png` as its only main content. It is a byte-for-byte copy of the user-supplied `Poster.png`, including the user's layout, source logos, monitoring date and QR. No image content was altered. Older poster editions are preserved as earlier assets. The website, standalone poster HTML and poster PDF all use v4. Rebuild downloads with `npm run submission:build` and `node scripts/render-submission.mjs`. The previous v2 art composition script is historical and does not build the active poster.
 
-The original `public/submission/poster.png` and the denser v2 edition remain as earlier assets. The active v3 artwork was edited with built-in image generation using the original as the layout reference; the exact prompt is in `docs/POSTER-V3-PROMPT.txt`. The website, standalone HTML and one-page PDF use v3. It retains the original laptop/website footer and has no QR code. To rebuild current downloads: `npm run submission:build`, then `node scripts/render-submission.mjs --poster-only`. The older `scripts/build-poster-art.mjs` rebuilds only v2 and is not part of the current poster pipeline. Rebuilding does not modify the team dataset or restart monitoring.
-
-The previous v2 release passed 39 tests, a production webpack build, desktop/mobile checks and its QR scan. Its CSV build fix remains in `src/lib/csv.ts`. The current browser check verifies the active v3 image, normal website header, report counts, saved evidence and mobile overflow. Historical deployment verification below describes earlier releases.
+The shared dashboard header no longer displays the presentation/submission date line. The final report's stated submission date remains 4 December 2026.
 
 ## Entry points and deliverables
 
 - `/dashboard`: consolidated team findings, three reports and one attached update.
 - `/dashboard/reports/BATANES-001` through `BATANES-003`: qualifications, reporter/AI attribution, distinct dates, evidence and corrections.
 - `/dashboard/report` and `/submission/final-report.pdf`: final report (also standalone HTML).
-- `/dashboard/poster` and `/submission/poster.pdf`: illustrated poster with a source-coverage strip (also standalone HTML and `/submission/poster-v3.png`). The PDF is content-sized; select the required paper size when printing. No class poster dimensions were supplied or assumed.
+- `/dashboard/poster` and `/submission/poster.pdf`: illustrated poster with a source-coverage strip (also standalone HTML and `/submission/poster-v4.png`). The PDF is content-sized; select the required paper size when printing. No class poster dimensions were supplied or assumed.
 - `/`: existing automated monitoring archive; its four records are separate from team totals.
 
 ## Approved data and persistence
@@ -20,7 +18,7 @@ The dashboard overview now uses two summary cards (news articles and team report
 
 The dashboard overview also shows the archived news collection in a separate analytics layout: 53 news items, 52 full texts and one snippet-only item, excluding the three PAGASA advisory source items and excluding curated team-source citations. These are collection/rule-screening counts, not 53 Batanes incidents or independent verifications. The recent-news view defaults to the one article linked to a retained Batanes monitoring record, with an All collected view and progressive loading. Category/urgency charts use only the three team reports. No sentiment data or average sentiment is manufactured. Unsupported municipality-level incident mapping is replaced by an explicit location-coverage note. The archive remains ended.
 
-`submissions/team-reports.json` is the version-controlled release manifest, currently `2026-12-04.1`. `src/lib/team-reports.ts` validates exactly three distinct report codes, one MEDIUM/two LOW, one update attached only to BATANES-001, valid references and unknown logging times for 002/003.
+`submissions/team-reports.json` is the version-controlled release manifest, currently `2026-12-11.1`. `src/lib/team-reports.ts` validates exactly three distinct report codes, one MEDIUM/two LOW, one update attached only to BATANES-001, valid references and separate publication, logging and occurrence times. On 11 December the user supplied logging times of 4:12 p.m. PHT for BATANES-002 and 4:24 p.m. PHT for BATANES-003, both on 28 November. The release records this provenance in correction history. Incident occurrence times remain unknown; source publication dates and the monitoring window are unchanged.
 
 One Supabase table, `team_reports`, stores the validated payloads and separate encoding timestamps. Publication, original team logging and incident occurrence are distinct. No fabricated midnight times are used. The user applied `supabase/submission-setup.sql`, and the administrative import was then repeated successfully to verify idempotence and both archived bulletin references. Runtime loading was verified as `storage: supabase`.
 
@@ -48,7 +46,7 @@ No monitoring window was extended or resumed. The original end gate remains 29 N
 
 ## Validation
 
-37 automated tests pass, including three-report totals, attached-update counting, exact supplied dates, unknown times, Viber wording/correction, withheld-name omission, repeatable SQL import, archive preservation in isolated SQL, and storage-mode reporting. Existing lease, deduplication, classification and end-window tests continue to pass. A historical-window initialization issue in migration 001 was fixed for fresh archive installations after the election date; existing production settings were not modified.
+39 automated tests pass, including three-report totals, attached-update counting, exact supplied dates, team-supplied logging-time corrections, Viber wording/correction, withheld-name omission, repeatable SQL import, archive preservation in isolated SQL, and storage-mode reporting. Existing lease, deduplication, classification and end-window tests continue to pass. A historical-window initialization issue in migration 001 was fixed for fresh archive installations after the election date; existing production settings were not modified.
 
 Production deployment `c1384c1` was verified on Vercel. The full Chromium check passed at `https://namfrel-batanes.vercel.app`: three report detail pages, both saved bulletin versions, PDF downloads, QR image, mobile layout and POST 405. Runtime reported `storage: supabase`, three reports and one update. A separate read-only check confirmed `Ended`, four original automated findings, unchanged snapshot `c0894f7a-ec39-490b-bca3-7e32752813e1`, and unchanged last collection at `2026-11-28T15:55:34.528131Z`. No further configuration was required after the user applied the single-table setup.
 
