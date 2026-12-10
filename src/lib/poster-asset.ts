@@ -1,1 +1,1 @@
-export const posterAsset={path:'/submission/poster-v2.svg',mime:'image/svg+xml',alt:'Batanes Election: What We Monitored — illustrated team poster with evidence, logging timeline and lessons learned'};
+export const posterAsset={path:'/submission/poster-v3.png',mime:'image/png',alt:'Batanes Election: What We Monitored — three illustrated team reports and the news and advisory sources monitored'};

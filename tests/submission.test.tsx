@@ -24,7 +24,7 @@ test('curated report materials preserve the release and the supplied poster is i
   const html=renderToStaticMarkup(element);assert.doesNotMatch(html,/<form|<textarea|Rosas Marlon/i);
  }
  const html=await readFile('public/submission/final-report.html','utf8');for(const r of approvedReports)assert.match(html,new RegExp(r.code));assert.match(html,/4 December 2026/);assert.match(html,/Viber/);assert.doesNotMatch(html,/Rosas Marlon/);
- const poster=await readFile('public/submission/poster.html','utf8');assert.match(poster,/data:image\/svg\+xml;base64/);assert.ok(poster.includes((await readFile('public'+posterAsset.path)).toString('base64')));
+ const poster=await readFile('public/submission/poster.html','utf8');assert.ok(poster.includes('data:'+posterAsset.mime+';base64'));assert.ok(poster.includes((await readFile('public'+posterAsset.path)).toString('base64')));
  const supplied=renderToStaticMarkup(<SuppliedPoster/>);assert.doesNotMatch(supplied,/<header|<nav|<p>|<h[1-6]/);assert.equal((supplied.match(/<img /g)??[]).length,1);
 });
 test('single-table setup is repeatable, preserves the archive and denies direct anonymous reads and writes',async()=>{

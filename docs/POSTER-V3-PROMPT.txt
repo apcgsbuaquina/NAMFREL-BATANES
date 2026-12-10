@@ -1,0 +1,27 @@
+Mode: built-in image_gen, edit of original public/submission/poster.png. Coverage checked against the saved source registry, actual last source successes and curated team evidence.
+
+Edit the attached ORIGINAL illustrated poster. This is the edit target and style/layout master. The user prefers this original's simple spacious layout over a dense redesign. Preserve its warm cream paper, coral/teal/gold colors, bold rounded headings, lighthouse, rain-and-boat, calendar-phone and phone-document illustrations, three vertical report rows, subtle huge 01/02/03 numerals, and footer. Do NOT add logging timelines, lessons learned, separate Source/Unknown subheadings, extra boxes, charts, QR codes, or new illustrations. Keep short original-style prose, generous whitespace, no cropping. Portrait 2:3 format.
+
+Make only these content/layout adjustments, with all typography legible:
+1. Top small heading stays "NAMFREL SUPPORT INCIDENT REPORT INTAKE TEAM". Main title stays "BATANES ELECTION" / "WHAT WE MONITORED". Subtitle stays "Three reports. Three areas of concern."
+2. Top count remains a large gold "3 REPORTS", urgency "1 MEDIUM • 2 LOW". Replace the original logging date line with "1 attached gale-warning update" (the update is not a fourth report).
+3. BATANES-001 heading "WEATHER & SEA CONDITIONS", badge MEDIUM, short body:
+"Rain forecast and attached gale-warning update.
+Official advisories reviewed; election impact not established."
+4. BATANES-002 heading "MANIPULATED ELECTION CALENDAR", badge LOW, short body:
+"COMELEC denied a fake special-BSKE calendar, as reported by SunStar.
+Original post not independently reviewed; reach unknown."
+5. BATANES-003 heading "RESULTS TRANSMISSION PLANS", badge LOW. Replace the outdated SMS/text-message description completely with:
+"Planned Viber transmission of canvass-document images, as reported by PNA.
+Physical originals still required delivery.
+Actual performance not established; no breach reported."
+Viber is spelled V-i-b-e-r. Do not mention SMS or text messages.
+6. Keep conclusion "REPORTS ≠ CONFIRMED VIOLATIONS" followed by:
+"No confirmed election disruption or prohibited act was established in these entries.
+Legal assessment remains for reviewers."
+7. Replace the original bottom "OUR METHOD" process strip with ONE compact but readable sources section, using a teal pill heading "SOURCES WE MONITORED" and two short lines:
+"Automated: PNA • Philstar • PAGASA advisories"
+"Team-reviewed source: SunStar"
+Use publisher names as plain text; no invented logos. This replaces the method strip, it is not an extra large panel. Allow enough vertical room to read it; slightly reduce header whitespace or tighten report row spacing if needed.
+8. Footer: retain laptop illustration, "Historical dashboard" / "namfrel-batanes.vercel.app", "ANLYTC4 CSIT01 T2 AY2026", "Gian Ace Buaquiña • Lance Art Fortaleza".
+Keep the content simple, close to original, no repeat of report counts or extra dates. Output just the final clean illustrated poster.
