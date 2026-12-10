@@ -7,7 +7,7 @@ import {findingSchema} from '../src/lib/validation';
 import {schedulerAuthorized,dashboardUser} from '../src/lib/auth';
 import {monitorState,nextCheck} from '../src/lib/status';
 import {POST,GET as monitorHealth} from '../src/app/api/monitor/route';
-import {csvCell} from '../src/app/api/export/route';
+import {csvCell} from '../src/lib/csv';
 import type {Source,Item} from '../src/lib/types';
 export const source:Source={id:'fixture',name:'SIMULATED fixture publisher',kind:'feed',url:'https://example.org/feed',allowedHosts:['example.org'],enabled:true,official:false,scope:'Batanes',notes:'TEST ONLY'};
 export const item:Item={url:'https://example.org/report',title:'SIMULATED Batanes phishing report',text:'SIMULATED TEST ONLY: An unverified Batanes phishing report requires checking.',publishedAt:'2026-11-27T00:00:00Z',access:'full content',publisher:'SIMULATED fixture publisher'};

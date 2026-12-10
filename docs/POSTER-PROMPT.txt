@@ -1,0 +1,70 @@
+Edit target: Image 1, the existing illustrated Batanes poster. Supporting insert: Image 2 is the REAL working QR code encoding https://namfrel-batanes.vercel.app/dashboard. Preserve its exact black/white module pattern and quiet zone; insert it unwarped, unstyled in the footer.
+
+Update this poster into a polished, factually careful academic infographic, portrait approximately 1536 x 2304 or larger, with legible crisp typography. Preserve the warm cream paper background, dark rounded headings, coral-red/teal/gold palette, hand-drawn outlined coastal lighthouse, rainy boat/rough seas, calendar and phone/document illustrations. Reduce illustration area to roughly one third to give evidence text and lessons room. This is an improved edition, not a change of visual identity. No new logos, fabricated metrics, invented times, engagement numbers, turnout or legal conclusions. Exactly THREE team reports, ONE attached gale update, ONE medium and TWO low. No average sentiment. No claims of actual election disruption.
+
+Use the following exact text, faithfully spelled and laid out with spacious alignment. Use three numbered report blocks, each with a smaller illustration and distinct 'Source' and 'Unknown' labels. Do not omit the Viber or physical-originals sentence. Do not use the superseded SMS/text-message claim anywhere.
+
+HEADER:
+"NAMFREL SUPPORT INCIDENT REPORT INTAKE TEAM"
+"BATANES ELECTION"
+"WHAT WE MONITORED"
+"3 TEAM REPORTS • 1 ATTACHED UPDATE"
+"1 MEDIUM • 2 LOW"
+
+REPORT 1:
+"BATANES-001"
+"WEATHER & SEA CONDITIONS"
+"MEDIUM"
+"Reported: Rain forecast with an attached gale-warning update."
+"Source: PAGASA advisories reviewed."
+"Unknown: Actual election disruption and specific affected locations."
+"Weather bulletin: 27 Nov 2026, 4:00 PM"
+"Gale warning: 28 Nov 2026, 11:00 AM"
+
+REPORT 2:
+"BATANES-002"
+"MANIPULATED ELECTION CALENDAR"
+"LOW"
+"Reported: A false November 28 special-BSKE calendar claim."
+"Source: COMELEC denial reported by SunStar, 9 Oct 2026."
+"Unknown: Original post not independently reviewed; reach and current circulation unknown."
+Withhold the Facebook page name.
+
+REPORT 3:
+"BATANES-003"
+"DOCUMENT TRANSMISSION PLANS"
+"LOW"
+"Reported: Planned Viber transmission of canvass-document images."
+"Source: COMELEC arrangements reported by PNA, 26 Nov 2026."
+"Physical originals still required delivery."
+"Unknown: Actual transmission performance; no breach reported."
+
+COMPACT LOGGING TIMELINE:
+"TEAM LOGGING • 28 NOVEMBER 2026 • PHT"
+"2:07 AM — BATANES-001 logged"
+"1:26 PM — Gale update attached to BATANES-001"
+"BATANES-002 & 003 — Time not recorded"
+"Logging time is not incident occurrence time."
+
+LESSONS PANEL with four concise clearly separated cells:
+"WHAT WE LEARNED"
+"WORKED: Archived bulletin versions and linked updates."
+"PROBLEM: Broad keywords flagged routine ballot instructions."
+"CORRECTION: Added context-sensitive rules and corrected the record."
+"NEXT TIME: Preserve evidence; record supported times and locations."
+
+BOTTOM prominent:
+"REPORTS ≠ CONFIRMED VIOLATIONS"
+"Actual election-related disruption was not established in these reports."
+"Possible prohibited acts remain for reviewer assessment."
+
+FOOTER:
+Insert Image 2 QR code EXACTLY, high contrast, 4-module white quiet border, no decorative overlay or rounded modules. Label:
+"Explore the reports and evidence"
+"namfrel-batanes.vercel.app/dashboard"
+"ANLYTC4 CSIT01 T2 AY2026"
+"Gian Ace Buaquiña • Lance Art Fortaleza"
+
+Keep all text inside generous margins. Make every report equally readable and visually separated. Preserve verified-source versus unknown-impact distinctions. Do not transform publication dates into incident dates. Do not add other team statistics or the December 14 claim.
+
+QR refinement: image_gen removed the non-scanning generated QR and left its slot blank, preserving all other text/artwork. scripts/build-poster-art.mjs embeds a real dashboard QR as a native SVG element. Both artwork edits used the built-in image_gen tool; no CLI image-generation fallback was used.

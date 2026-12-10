@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import {approvedReports,submissionVersion} from '../src/lib/team-reports';
 import {PrintReport,SubmissionFooter} from '../src/components/submission';
 import SuppliedPoster from '../src/components/supplied-poster';
+import {posterAsset} from '../src/lib/poster-asset';
 const base='https://namfrel-batanes.vercel.app';
 await mkdir('public/submission',{recursive:true});
 const qr=await QRCode.toString(base+'/dashboard',{type:'svg',margin:2,errorCorrectionLevel:'M'});
@@ -13,7 +14,7 @@ for(const [name,title,body] of [
  ['final-report','Batanes final team report',<><PrintReport reports={approvedReports}/><SubmissionFooter/></>],
  ['poster','Batanes team report poster',<SuppliedPoster/>]
 ] as const){
- const content=renderToStaticMarkup(body).replaceAll('href="/dashboard',`href="${base}/dashboard`).replace('src="/submission/poster.png"','src="data:image/png;base64,'+(await readFile('public/submission/poster.png')).toString('base64')+'"');
+ const content=renderToStaticMarkup(body).replaceAll('href="/dashboard',`href="${base}/dashboard`).replace('src="'+posterAsset.path+'"','src="data:'+posterAsset.mime+';base64,'+(await readFile('public'+posterAsset.path)).toString('base64')+'"');
  await writeFile('public/submission/'+name+'.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body>'+(name==='poster'?content:'<main class="submission-content">'+content+'</main>')+'</body></html>');
 }
 const migration=await readFile('supabase/migrations/004_team_reports.sql','utf8');

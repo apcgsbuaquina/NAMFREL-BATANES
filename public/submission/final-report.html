@@ -104,6 +104,10 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px Arial, Helvetica, sans-serif; }
 .supplied-poster { width:100%; max-width:1055px; margin:0 auto; line-height:0; }
 .supplied-poster img { display:block; width:100%; height:auto; }
+.poster-website { min-height:100vh; background:#f7f9fc; }
+.poster-website-content { width:min(1055px,92%); margin:0 auto; padding:28px 0 40px; }
+.poster-website .supplied-poster { box-shadow:0 2px 16px #172a4b16; }
+@media print { .poster-website { background:white; } .poster-website-content { width:100%; padding:0; } .poster-website .supplied-poster { box-shadow:none; } }
 @media print { .supplied-poster { max-width:none; margin:0; } }
 .analytics-shell { min-height:100vh; background:#f7f9fc; }
 .analytics-content { width:min(1120px,92%); padding-top:32px; }

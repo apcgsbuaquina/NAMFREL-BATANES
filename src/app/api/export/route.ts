@@ -1,8 +1,8 @@
 import {dashboardUser,failure} from '@/lib/auth';
 import {db,checked} from '@/lib/db';
 import {phTime} from '@/lib/types';
+import {csvCell} from '@/lib/csv';
 export const maxDuration=60;
-export function csvCell(value:unknown) {let s=String(value??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
 export async function GET(request:Request) {try {await dashboardUser(request);const c=db();let rows:any[]=[];
  for(let offset=0;offset<20000;offset+=1000){const page=checked(await c.from('incidents').select('*,source_items(canonical_url,publisher,published_at)').order('id').range(offset,offset+999)).data??[];rows.push(...page);if(page.length<1000)break;if(offset===19000)throw new Error('Export exceeds 20,000 incident safety cap');}
  const headers=['ID','Incident time (PHT)','Publication times (PHT)','Location','Summary','Record type','Possible category','Legal classification','Urgency','Confidence','Operational impact','Status','First discovered (PHT)','Last verified (PHT)','Sources'];

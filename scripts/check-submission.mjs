@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
+import jsQR from 'jsqr';
+import pngjs from 'pngjs';
 const base=process.env.SUBMISSION_TEST_ORIGIN??'http://127.0.0.1:3100';
 await mkdir('tmp/submission-qa',{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -35,7 +37,13 @@ try{
  for(const name of ['report','poster']){
   await page.goto(base+'/dashboard/'+name);await page.screenshot({path:'tmp/submission-qa/'+name+'.png',fullPage:true});
   if(name==='report')assert.match(await page.locator('main').innerText(),/4 December 2026/);
-  if(name==='poster'){const img=page.locator('.supplied-poster img');assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));assert.equal((await page.locator('main').innerText()).trim(),'');assert.equal(await page.locator('.site-header').count(),1);assert.equal(await page.getByRole('link',{name:'Dashboard',exact:true}).getAttribute('href'),'/dashboard');}
+  if(name==='poster'){
+   const img=page.locator('.supplied-poster img');assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));
+   assert.equal(await img.getAttribute('src'),'/submission/poster-v2.svg');
+   const pixels=pngjs.PNG.sync.read(await img.screenshot());
+   assert.equal(jsQR(new Uint8ClampedArray(pixels.data),pixels.width,pixels.height,{inversionAttempts:'attemptBoth'})?.data,'https://namfrel-batanes.vercel.app/dashboard');
+   assert.equal((await page.locator('main').innerText()).trim(),'');assert.equal(await page.locator('.site-header').count(),1);assert.equal(await page.getByRole('link',{name:'Dashboard',exact:true}).getAttribute('href'),'/dashboard');
+  }
  }
  const data=await(await page.request.get(base+'/api/team-reports')).json();assert.equal(data.reports.length,3);assert.equal(data.storage,'supabase');
  assert.equal((await page.request.post(base+'/api/team-reports',{data:{}})).status(),405);
